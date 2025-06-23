@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { paymentService } from '../api/payment';
-import { useAuth } from '../contexts.jsx/AuthContext';
+import { useAuth } from '../contexts/AuthContext';
 import Alert from '../components/ui/Alert';
 
 const PaymentWidget = () => {

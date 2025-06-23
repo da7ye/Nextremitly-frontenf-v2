@@ -1,10 +1,18 @@
-// Updated TransactionHistory.jsx
 import React, { useState, useEffect } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { useAuth } from '../contexts.jsx/AuthContext';
+import { useAuth } from '../contexts/AuthContext';
 import { paymentService } from '../api/payment';
 import Alert from '../components/ui/Alert';
+import { motion } from 'framer-motion';
+import { 
+  staggerContainer,
+  fadeIn,
+  slideIn,
+  zoomIn,
+  textVariant
+} from '../utils/motion';
+
 
 const TransactionHistory = () => {
   const { user } = useAuth();
@@ -39,7 +47,6 @@ const TransactionHistory = () => {
         limit: transactionsPerPage
       };
       
-      // Remove empty params
       Object.keys(params).forEach(key => {
         if (!params[key]) delete params[key];
       });
@@ -50,7 +57,6 @@ const TransactionHistory = () => {
     } catch (error) {
       console.error('Error fetching transactions:', error);
       setError('Failed to load transactions');
-      // Use mock data as fallback
       setTransactions(getMockTransactions());
       setTotalTransactions(50);
     } finally {
@@ -188,34 +194,58 @@ const TransactionHistory = () => {
 
   if (loading && transactions.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="min-h-screen bg-gray-50"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex justify-center items-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+              className="rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"
+            ></motion.div>
           </div>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="lg:px-30 py-6 min-h-screen bg-gray-50">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5 }}
+      className="lg:px-30 py-6 min-h-screen bg-gray-50"
+    >
       {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
       
-      {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg p-6 mb-6">
+      <motion.div
+        initial={{ y: -50, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.5 }}
+        className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg p-6 mb-6"
+      >
         <div className="flex flex-col md:flex-row items-center justify-between">
           <div className="mb-4 md:mb-0">
-            <h1 className="text-2xl font-bold text-white">Historique des Transactions</h1>
-            <p className="mt-1 text-blue-100">Votre historique de transactions avec suivi en temps réel</p>
+            <motion.h1 variants={textVariant(0.1)} className="text-2xl font-bold text-white">
+              Historique des Transactions
+            </motion.h1>
+            <motion.p variants={textVariant(0.2)} className="mt-1 text-blue-100">
+              Votre historique de transactions avec suivi en temps réel
+            </motion.p>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Content */}
       <main className="mx-auto px-4 sm:px-6 py-8">
-        {/* Filters */}
-        <div className="bg-white shadow rounded-lg p-6 mb-6">
+        <motion.div
+          variants={fadeIn('up', 'spring', 0.3, 0.75)}
+          initial="hidden"
+          animate="show"
+          className="bg-white shadow rounded-lg p-6 mb-6"
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <label htmlFor="status" className="block text-sm font-medium text-gray-700 mb-1">
@@ -313,18 +343,26 @@ const TransactionHistory = () => {
             </div>
           </div>
           
-          <div className="mt-4 flex justify-end">
+          <motion.div 
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="mt-4 flex justify-end"
+          >
             <button
               onClick={clearFilters}
               className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
               Réinitialiser les filtres
             </button>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
-        {/* Transactions Table */}
-        <div className="bg-white shadow rounded-lg overflow-hidden">
+        <motion.div
+          variants={fadeIn('up', 'spring', 0.4, 0.75)}
+          initial="hidden"
+          animate="show"
+          className="bg-white shadow rounded-lg overflow-hidden"
+        >
           <div className="px-6 py-4 border-b border-gray-200">
             <h2 className="text-lg font-medium text-gray-900">
               {user?.user_type === 'merchant' ? 'Transactions de paiement' : 'Historique de paiement'}
@@ -332,7 +370,12 @@ const TransactionHistory = () => {
           </div>
           
           {transactions.length === 0 ? (
-            <div className="px-6 py-12 text-center">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5 }}
+              className="px-6 py-12 text-center"
+            >
               <svg
                 className="mx-auto h-12 w-12 text-gray-400"
                 fill="none"
@@ -350,7 +393,7 @@ const TransactionHistory = () => {
               <p className="mt-1 text-sm text-gray-500">
                 Essayez d'ajuster vos critères de recherche ou de filtrage
               </p>
-            </div>
+            </motion.div>
           ) : (
             <>
               <div className="overflow-x-auto">
@@ -382,9 +425,19 @@ const TransactionHistory = () => {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {transactions.map((transaction) => (
-                      <tr key={transaction.transaction_id} className="hover:bg-gray-50">
+                  <motion.tbody
+                    variants={staggerContainer}
+                    initial="hidden"
+                    animate="show"
+                    className="bg-white divide-y divide-gray-200"
+                  >
+                    {transactions.map((transaction, index) => (
+                      <motion.tr
+                        key={transaction.transaction_id}
+                        variants={fadeIn('up', 'spring', index * 0.05, 0.75)}
+                        whileHover={{ scale: 1.01 }}
+                        className="hover:bg-gray-50"
+                      >
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm font-medium text-gray-900">
                             {transaction.transaction_id}
@@ -430,24 +483,36 @@ const TransactionHistory = () => {
                           {getStatusBadge(transaction.status)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <button className="text-blue-600 hover:text-blue-900 mr-3">
+                          <motion.button 
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
+                            className="text-blue-600 hover:text-blue-900 mr-3"
+                          >
                             Détails
-                          </button>
+                          </motion.button>
                           {transaction.status === 'completed' && (
-                            <button className="text-gray-600 hover:text-gray-900">
+                            <motion.button
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.95 }}
+                              className="text-gray-600 hover:text-gray-900"
+                            >
                               Reçu
-                            </button>
+                            </motion.button>
                           )}
                         </td>
-                      </tr>
+                      </motion.tr>
                     ))}
-                  </tbody>
+                  </motion.tbody>
                 </table>
               </div>
               
-              {/* Pagination */}
               {totalPages > 1 && (
-                <div className="bg-gray-50 px-6 py-3 flex items-center justify-between border-t border-gray-200">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                  className="bg-gray-50 px-6 py-3 flex items-center justify-between border-t border-gray-200"
+                >
                   <div className="flex-1 flex justify-between sm:hidden">
                     <button
                       onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
@@ -527,16 +592,24 @@ const TransactionHistory = () => {
                       </nav>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               )}
             </>
           )}
-        </div>
+        </motion.div>
         
-        {/* Summary Cards for Merchants */}
         {user?.user_type === 'merchant' && transactions.length > 0 && (
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white shadow rounded-lg p-6">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+            className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6"
+          >
+            <motion.div
+              variants={fadeIn('right', 'spring', 0.1, 0.75)}
+              whileHover={{ y: -5 }}
+              className="bg-white shadow rounded-lg p-6"
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-500">Revenu total</p>
@@ -547,15 +620,22 @@ const TransactionHistory = () => {
                     )}
                   </p>
                 </div>
-                <div className="bg-green-100 p-3 rounded-full">
+                <motion.div 
+                  whileHover={{ rotate: 10 }}
+                  className="bg-green-100 p-3 rounded-full"
+                >
                   <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                </div>
+                </motion.div>
               </div>
-            </div>
+            </motion.div>
             
-            <div className="bg-white shadow rounded-lg p-6">
+            <motion.div
+              variants={fadeIn('right', 'spring', 0.2, 0.75)}
+              whileHover={{ y: -5 }}
+              className="bg-white shadow rounded-lg p-6"
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-500">Transactions en attente</p>
@@ -563,15 +643,22 @@ const TransactionHistory = () => {
                     {transactions.filter(t => t.status === 'pending').length}
                   </p>
                 </div>
-                <div className="bg-yellow-100 p-3 rounded-full">
+                <motion.div 
+                  whileHover={{ rotate: 10 }}
+                  className="bg-yellow-100 p-3 rounded-full"
+                >
                   <svg className="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                </div>
+                </motion.div>
               </div>
-            </div>
+            </motion.div>
             
-            <div className="bg-white shadow rounded-lg p-6">
+            <motion.div
+              variants={fadeIn('right', 'spring', 0.3, 0.75)}
+              whileHover={{ y: -5 }}
+              className="bg-white shadow rounded-lg p-6"
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-500">Frais totaux</p>
@@ -582,17 +669,20 @@ const TransactionHistory = () => {
                     )}
                   </p>
                 </div>
-                <div className="bg-blue-100 p-3 rounded-full">
+                <motion.div 
+                  whileHover={{ rotate: 10 }}
+                  className="bg-blue-100 p-3 rounded-full"
+                >
                   <svg className="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
                   </svg>
-                </div>
+                </motion.div>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         )}
       </main>
-    </div>
+    </motion.div>
   );
 };
 
