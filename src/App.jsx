@@ -1,4 +1,4 @@
-// Updated App.jsx with Toast Integration
+// Updated App.jsx with Toast Integration and QR Routes
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import Home from './pages/Home';
@@ -17,6 +17,10 @@ import APIKeysManagement from './pages/APIKeysManagement';
 import PaymentWidget from './pages/PaymentWidget';
 import PaymentTest from './pages/PaymentTest';
 import Documentation from './pages/Documentation';
+
+// Import QR-related pages
+import QRCodeManagement from './pages/QRCodeManagement';
+import PublicQRPaymentPage from './pages/PublicQRPaymentPage';
 
 // Import components
 import Navbar from './components/Navbar';
@@ -53,6 +57,11 @@ function AppWithAuth() {
           <Route path="/about" element={<About />} />
           <Route path="/history" element={<TransactionHistory />} />
           <Route path="/personelprofile" element={<PersonnelProfile />} />
+          // Dans votre fichier de routes principal (ex: App.jsx)
+          <Route path="/qr/:qrId" element={<PublicQRPaymentPage />} />
+          <Route path="qr-codes/qr/:qrId" element={<PublicQRPaymentPage />} />
+         
+          
           
           {/* Authentication routes */}
           <Route path="/login" element={<Login />} />
@@ -66,11 +75,14 @@ function AppWithAuth() {
           
           {/* Protected routes */}
           <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
-            <Route path="profile" element={<Profile />} />
-            <Route path="wallets" element={<MerchantWallets />} />
-            <Route path="api-keys" element={<APIKeysManagement />} />
-            <Route path="test-payment" element={<PaymentTest />} />
-            <Route path="documentation" element={<Documentation />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="wallets" element={<MerchantWallets />} />
+          <Route path="api-keys" element={<APIKeysManagement />} />
+          <Route path="test-payment" element={<PaymentTest />} />
+          <Route path="documentation" element={<Documentation />} />
+          {/* CORRIGÉ - Enlever les slashes au début */}
+          <Route path="qr-codes" element={<QRCodeManagement />} />
+          <Route path="merchant/qr-codes" element={<QRCodeManagement />} />
           </Route>
           
           {/* Catch all route */}

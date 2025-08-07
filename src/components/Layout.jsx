@@ -1,7 +1,7 @@
 import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-
+import { QrCode } from 'lucide-react'; // 🔄 Changé de CreditCard à QrCode
 
 const Layout = () => {
   const { user, logout } = useAuth();
@@ -14,7 +14,7 @@ const Layout = () => {
             <div className="flex">
               <div className="flex-shrink-0 flex items-center">
                 <Link to="/" className="text-xl font-bold text-blue-600">
-                  MyApp
+                  NextRemitly
                 </Link>
               </div>
               <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
@@ -22,7 +22,7 @@ const Layout = () => {
                   to="/"
                   className="border-blue-500 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
                 >
-                  Home
+                  Dashboard
                 </Link>
                 <Link
                   to="/profile"
@@ -30,6 +30,34 @@ const Layout = () => {
                 >
                   Profile
                 </Link>
+                {/* 🔥 CORRIGÉ - Nouveau lien QR Code */}
+                <Link
+                    to="/qr-code"
+                    className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
+                  >
+                    <QrCode className="h-4 w-4 mr-1" />
+                    QR Management
+                    <span className="ml-2 px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full">
+                      Nouveau
+                    </span>
+                </Link>
+                {/* Ajout d'autres liens si nécessaire */}
+                {user?.user_type === 'merchant' && (
+                  <>
+                    <Link
+                      to="/wallets"
+                      className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
+                    >
+                      Wallets
+                    </Link>
+                    <Link
+                      to="/api-keys"
+                      className="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
+                    >
+                      API Keys
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
             <div className="hidden sm:ml-6 sm:flex sm:items-center">
