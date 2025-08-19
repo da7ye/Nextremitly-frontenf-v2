@@ -28,7 +28,7 @@ export const paymentService = {
   // Payment Sessions (for testing ecommerce integration)
   createPaymentSession: async (data, apiKey) => {
     // Don't use the default api instance for this call since it adds user token
-    return axios.post('http://localhost:8000/api/payment/sessions/', data, {
+    return axios.post('https://medbbh.pythonanywhere.com/api/payment/sessions/', data, {
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
