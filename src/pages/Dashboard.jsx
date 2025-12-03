@@ -1,7 +1,7 @@
-// Dashboard.jsx - New dashboard component for authenticated users
+// Fixed Dashboard.jsx - Completely in French
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../contexts.jsx/AuthContext';
+import { useAuth } from '../contexts/AuthContext';
 import { paymentService } from '../api/payment';
 import Alert from '../components/ui/Alert';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -25,8 +25,8 @@ const Dashboard = () => {
       
       setDashboardData(response.data);
     } catch (error) {
-      console.error('Error fetching dashboard data:', error);
-      // Use mock data as fallback
+      console.error('Erreur lors du chargement des données du tableau de bord:', error);
+      // Utiliser des données fictives comme solution de secours
       setDashboardData(getMockData());
     } finally {
       setLoading(false);
@@ -93,7 +93,21 @@ const Dashboard = () => {
     }
   };
 
-  // Animation variants
+  // Fonction de formatage sécurisée des montants
+  const formatAmount = (amount) => {
+    if (amount === null || amount === undefined) return '0.00';
+    const num = typeof amount === 'string' ? parseFloat(amount) : amount;
+    return isNaN(num) ? '0.00' : num.toFixed(2);
+  };
+
+  // Conversion sécurisée des nombres pour les calculs
+  const getNumber = (value) => {
+    if (value === null || value === undefined) return 0;
+    const num = typeof value === 'string' ? parseFloat(value) : value;
+    return isNaN(num) ? 0 : num;
+  };
+
+  // Variantes d'animation
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -175,7 +189,7 @@ const Dashboard = () => {
             <div className="w-16 h-16 border-4 border-blue-200 rounded-full"></div>
             <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin absolute top-0"></div>
           </div>
-          <p className="text-gray-600 font-medium">Loading your dashboard...</p>
+          <p className="text-gray-600 font-medium">Chargement de votre tableau de bord...</p>
         </motion.div>
       </motion.div>
     );
@@ -190,7 +204,7 @@ const Dashboard = () => {
       animate="visible"
       variants={containerVariants}
     >
-      {/* Animated Background Elements */}
+      {/* Éléments d'arrière-plan animés */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
           className="absolute -top-40 -right-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-20"
@@ -217,7 +231,7 @@ const Dashboard = () => {
           }}
         />
         
-        {/* Floating Elements */}
+        {/* Éléments flottants */}
         {[...Array(12)].map((_, i) => (
           <motion.div
             key={i}
@@ -251,18 +265,18 @@ const Dashboard = () => {
           </motion.div>
         )}
 
-        {/* Hero Header */}
+        {/* En-tête Hero */}
         <motion.div 
           className="relative overflow-hidden rounded-3xl mb-8"
           variants={heroVariants}
         >
-          {/* Background with Gradient */}
+          {/* Arrière-plan avec dégradé */}
           <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800">
             <div className="absolute inset-0 bg-black/20"></div>
             <div className="absolute inset-0 bg-gradient-to-r from-blue-600/90 to-transparent"></div>
           </div>
           
-          {/* Floating Background Elements */}
+          {/* Éléments d'arrière-plan flottants */}
           <div className="absolute inset-0 overflow-hidden">
             {[...Array(6)].map((_, i) => (
               <motion.div
@@ -295,7 +309,7 @@ const Dashboard = () => {
                 transition={{ duration: 0.8, delay: 0.3 }}
               >
                 <h1 className="text-3xl lg:text-4xl font-bold mb-3">
-                  Bienvenue {user?.nom_complet || user?.email?.split('@')[0] || 'User'} {' '}
+                  Bienvenue {user?.nom_complet || user?.email?.split('@')[0] || 'Utilisateur'} {' '}
                   <span className="text-blue-200">
                     {userType === 'merchant' ? '(Marchand)' : '(Personnel)'}
                   </span>
@@ -323,7 +337,7 @@ const Dashboard = () => {
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span>Test Payment</span>
+                        <span>Test de Paiement</span>
                       </Link>
                     </motion.div>
                     
@@ -335,7 +349,7 @@ const Dashboard = () => {
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
-                        <span>Manage Wallets</span>
+                        <span>Gérer les Portefeuilles</span>
                       </Link>
                     </motion.div>
                   </>
@@ -363,12 +377,12 @@ const Dashboard = () => {
           </div>
         </motion.div>
 
-        {/* Stats Cards */}
+        {/* Cartes de Statistiques */}
         <motion.div 
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
           variants={containerVariants}
         >
-          {/* Revenue/Received Card */}
+          {/* Carte Revenu/Reçu */}
           <motion.div 
             className="bg-white/80 backdrop-blur-lg rounded-2xl p-6 shadow-lg border border-white/20"
             variants={cardVariants}
@@ -386,13 +400,13 @@ const Dashboard = () => {
                   transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
                 >
                   {userType === 'merchant' 
-                    ? `${dashboardData?.total_revenue?.toFixed(2) || '0.00'} MRU`
-                    : `${dashboardData?.total_received?.toFixed(2) || '0.00'} MRU`
+                    ? `${formatAmount(dashboardData?.total_revenue)} MRU`
+                    : `${formatAmount(dashboardData?.total_received)} MRU`
                   }
                 </motion.p>
                 <p className="mt-1 text-sm text-gray-500">
                   {userType === 'merchant' 
-                    ? `+${dashboardData?.daily_revenue?.toFixed(2) || '0.00'} MRU aujourd'hui`
+                    ? `+${formatAmount(dashboardData?.daily_revenue)} MRU aujourd'hui`
                     : 'Total reçu ce mois'
                   }
                 </p>
@@ -409,7 +423,7 @@ const Dashboard = () => {
             </div>
           </motion.div>
 
-          {/* Daily Revenue/Spent Card */}
+          {/* Carte Revenu Quotidien/Dépensé */}
           <motion.div 
             className="bg-white/80 backdrop-blur-lg rounded-2xl p-6 shadow-lg border border-white/20"
             variants={cardVariants}
@@ -427,8 +441,8 @@ const Dashboard = () => {
                   transition={{ delay: 0.6, type: "spring", stiffness: 200 }}
                 >
                   {userType === 'merchant' 
-                    ? `${dashboardData?.daily_revenue?.toFixed(2) || '0.00'} MRU`
-                    : `${dashboardData?.total_spent?.toFixed(2) || '0.00'} MRU`
+                    ? `${formatAmount(dashboardData?.daily_revenue)} MRU`
+                    : `${formatAmount(dashboardData?.total_spent)} MRU`
                   }
                 </motion.p>
                 <p className="mt-1 text-sm text-gray-500">
@@ -450,7 +464,7 @@ const Dashboard = () => {
             </div>
           </motion.div>
 
-          {/* Pending Transactions Card */}
+          {/* Carte Transactions en Attente */}
           <motion.div 
             className="bg-white/80 backdrop-blur-lg rounded-2xl p-6 shadow-lg border border-white/20"
             variants={cardVariants}
@@ -466,7 +480,7 @@ const Dashboard = () => {
                   transition={{ delay: 0.7, type: "spring", stiffness: 200 }}
                 >
                   {userType === 'merchant' 
-                    ? `${dashboardData?.pending_amount?.toFixed(2) || '0.00'} MRU`
+                    ? `${formatAmount(dashboardData?.pending_amount)} MRU`
                     : dashboardData?.pending_transactions || 0
                   }
                 </motion.p>
@@ -488,7 +502,7 @@ const Dashboard = () => {
             </div>
           </motion.div>
 
-          {/* Active Wallets Card */}
+          {/* Carte Portefeuilles Actifs */}
           <motion.div 
             className="bg-white/80 backdrop-blur-lg rounded-2xl p-6 shadow-lg border border-white/20"
             variants={cardVariants}
@@ -511,7 +525,8 @@ const Dashboard = () => {
                 <p className="mt-1 text-sm text-gray-500">
                   {userType === 'merchant' 
                     ? 'Méthodes de paiement disponibles'
-                    : 'Bankily, PayPal, Sedad'}
+                    : 'Bankily, PayPal, Sedad'
+                }
                 </p>
               </div>
               <motion.div 
@@ -527,7 +542,7 @@ const Dashboard = () => {
           </motion.div>
         </motion.div>
 
-        {/* Recent Transactions */}
+        {/* Transactions Récentes */}
         <motion.div 
           className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg border border-white/20 overflow-hidden mb-8"
           variants={itemVariants}
@@ -594,27 +609,27 @@ const Dashboard = () => {
                     <div>
                       <p className="text-sm font-medium text-gray-900">{transaction.description}</p>
                       <p className="text-sm text-gray-500">
-                        {transaction.sender_wallet_provider_name} • {new Date(transaction.created_at).toLocaleDateString()}
+                        {transaction.sender_wallet_provider_name} • {new Date(transaction.created_at).toLocaleDateString('fr-FR')}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
                     <motion.p 
                       className={`text-sm font-medium ${
-                        transaction.amount > 0 ? 'text-green-600' : 'text-red-600'
+                        getNumber(transaction.amount) > 0 ? 'text-green-600' : 'text-red-600'
                       }`}
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ delay: 1.2 + index * 0.1, type: "spring" }}
                     >
-                      {transaction.amount > 0 ? '+' : ''}{transaction.amount?.toFixed(2)} {transaction.currency}
+                      {getNumber(transaction.amount) > 0 ? '+' : ''}{formatAmount(transaction.amount)} {transaction.currency}
                     </motion.p>
                     <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
                       transaction.status === 'completed' ? 'bg-green-100 text-green-800' :
                       transaction.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                       'bg-blue-100 text-blue-800'
                     }`}>
-                      {transaction.status === 'completed' ? 'Completé' : 
+                      {transaction.status === 'completed' ? 'Complété' : 
                        transaction.status === 'pending' ? 'En attente' : 'En cours'}
                     </span>
                   </div>
@@ -638,7 +653,7 @@ const Dashboard = () => {
           </div>
         </motion.div>
 
-        {/* Quick Actions Grid */}
+        {/* Grille d'Actions Rapides */}
         <motion.div 
           className="grid grid-cols-2 md:grid-cols-4 gap-4"
           variants={containerVariants}
@@ -646,7 +661,7 @@ const Dashboard = () => {
           {[
             {
               to: "/history",
-              icon: "M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01",
+              icon: "M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2",
               label: "Historique",
               bgColor: "bg-blue-100",
               iconColor: "text-blue-600"
@@ -654,7 +669,7 @@ const Dashboard = () => {
             {
               to: userType === 'merchant' ? "/wallets" : "/profile",
               icon: "M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z",
-              label: userType === 'merchant' ? 'Manage Wallets' : 'My Wallets',
+              label: userType === 'merchant' ? 'Gérer Portefeuilles' : 'Mes Portefeuilles',
               bgColor: "bg-green-100",
               iconColor: "text-green-600"
             },
@@ -668,7 +683,7 @@ const Dashboard = () => {
             {
               to: userType === 'merchant' ? "/api-keys" : "/about",
               icon: userType === 'merchant' ? "M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" : "M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
-              label: userType === 'merchant' ? 'API Keys' : 'À propos',
+              label: userType === 'merchant' ? 'Clés API' : 'À propos',
               bgColor: "bg-purple-100",
               iconColor: "text-purple-600"
             }

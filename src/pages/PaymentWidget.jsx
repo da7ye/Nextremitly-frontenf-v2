@@ -15,10 +15,11 @@ const PaymentWidget = () => {
   const [selectedWallet, setSelectedWallet] = useState(null);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otpCode, setOtpCode] = useState('');
-  const [currentStep, setCurrentStep] = useState('loading'); // loading, auth, wallet, phone, otp, processing, completed, failed
+  const [currentStep, setCurrentStep] = useState('loading');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [isGuestPayment, setIsGuestPayment] = useState(false);
 
   useEffect(() => {
     if (sessionId) {
@@ -27,10 +28,11 @@ const PaymentWidget = () => {
   }, [sessionId]);
 
   useEffect(() => {
-    if (isAuthenticated && currentStep === 'auth') {
+    if (currentStep === 'auth') {
+      // Auto-authenticate for guest payments
       authenticateUser();
     }
-  }, [isAuthenticated, currentStep]);
+  }, [currentStep]);
 
   const loadPaymentSession = async () => {
     try {
@@ -38,7 +40,7 @@ const PaymentWidget = () => {
       setPaymentSession(response.data);
       
       if (response.data.status === 'pending') {
-        setCurrentStep(isAuthenticated ? 'auth' : 'auth');
+        setCurrentStep('auth');
       } else if (response.data.status === 'authenticated') {
         setCurrentStep('wallet');
       } else if (response.data.status === 'wallet_selected') {
@@ -57,15 +59,11 @@ const PaymentWidget = () => {
   };
 
   const authenticateUser = async () => {
-    if (!isAuthenticated) {
-      setCurrentStep('auth');
-      return;
-    }
-
     try {
       setLoading(true);
       const response = await paymentService.authenticatePayment(sessionId);
       setAvailableWallets(response.data.available_wallets);
+      setIsGuestPayment(response.data.is_guest);
       setCurrentStep('wallet');
     } catch (error) {
       setError('Authentication failed');
@@ -74,6 +72,32 @@ const PaymentWidget = () => {
     }
   };
 
+    
+  
+  // const getProviderImage = (provider) => {
+  //   // Use image_url if available, otherwise fall back to logo_url
+  //   return provider.image_url || provider.logo_url || null;
+  // };
+
+  const getProviderImage = (provider) => {
+    // Use image_url if available, otherwise fall back to logo_url
+    const imageUrl = provider.image_url || provider.logo_url;
+    
+    if (!imageUrl) return null;
+    
+    // If it's already an absolute URL (starts with http), return as is
+    if (imageUrl.startsWith('http')) {
+      return imageUrl;
+    }
+    
+    // If it's a relative path (starts with /), convert to absolute URL pointing to Django backend
+    if (imageUrl.startsWith('/')) {
+      return `http://127.0.0.1:8000${imageUrl}`;
+    }
+    
+    return imageUrl;
+  };
+  
   const handleWalletSelection = async (walletId) => {
     try {
       setLoading(true);
@@ -138,19 +162,39 @@ const PaymentWidget = () => {
     <div className="text-center">
       <div className="mb-6">
         <svg className="mx-auto h-12 w-12 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
       </div>
-      <h2 className="text-xl font-semibold text-gray-900 mb-2">Authentication Required</h2>
-      <p className="text-gray-600 mb-6">Please sign in to continue with your payment</p>
-      <button
-        onClick={() => navigate('/login', { state: { returnTo: `/payment/${sessionId}` } })}
-        className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700"
-      >
-        Sign In
-      </button>
+      <h2 className="text-xl font-semibold text-gray-900 mb-2">Secure Payment</h2>
+      <p className="text-gray-600 mb-6">Continue as guest or sign in for faster checkout</p>
+      
+      <div className="space-y-4">
+        <button
+          onClick={authenticateUser}
+          disabled={loading}
+          className="w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 disabled:opacity-50 font-medium"
+        >
+          {loading ? 'Continuing...' : 'Continue as Guest'}
+        </button>
+        
+        {!isAuthenticated && (
+          <button
+            onClick={() => navigate('/login', { state: { returnTo: `/payment/${sessionId}` } })}
+            className="w-full border border-gray-300 text-gray-700 py-3 px-4 rounded-md hover:bg-gray-50 font-medium"
+          >
+            Sign In for Faster Checkout
+          </button>
+        )}
+      </div>
+      
+      <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+        <p className="text-sm text-blue-700">
+          <strong>Guest checkout:</strong> No account needed. Just enter your phone number to complete payment.
+        </p>
+      </div>
     </div>
   );
+
 
   const renderWalletStep = () => (
     <div>
@@ -158,40 +202,76 @@ const PaymentWidget = () => {
       <p className="text-gray-600 mb-6 text-center">Choose a wallet to complete your payment</p>
       
       <div className="space-y-3">
-        {availableWallets.map(wallet => (
-          <button
-            key={wallet.id}
-            onClick={() => handleWalletSelection(wallet.id)}
-            disabled={loading}
-            className="w-full p-4 border border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 flex items-center justify-between transition-colors disabled:opacity-50"
-          >
-            <div className="flex items-center">
-              <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+        {availableWallets.map(wallet => {
+          const providerImage = getProviderImage(wallet.provider);
+          
+          return (
+            <button
+              key={wallet.id}
+              onClick={() => handleWalletSelection(wallet.id)}
+              disabled={loading}
+              className="w-full p-4 border border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 flex items-center justify-between transition-colors disabled:opacity-50"
+            >
+              <div className="flex items-center">
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                  {/* Show image if available, otherwise show SVG */}
+                  {providerImage ? (
+                    <img 
+                      src={providerImage} 
+                      alt={wallet.provider.display_name}
+                      className="h-8 w-8 rounded-full object-contain border border-gray-300 bg-white"
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                        // Show the SVG when image fails
+                        const svg = e.target.nextSibling;
+                        if (svg) svg.style.display = 'block';
+                      }}
+                    />
+                  ) : null}
+                  
+                  {/* SVG fallback - show if no image or image fails */}
+                  {/* <svg 
+                    className={`w-6 h-6 text-blue-600 ${providerImage ? 'hidden' : 'block'}`} 
+                    fill="none" 
+                    viewBox="0 0 24 24" 
+                    stroke="currentColor"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg> */}
+                </div>
+                <div className="text-left">
+                  <p className="font-medium text-gray-900">{wallet.wallet_name}</p>
+                  <p className="text-sm text-gray-500">{wallet.provider.display_name}</p>
+                </div>
+              </div>
+              <div className="flex items-center space-x-2">
+                {wallet.is_primary && (
+                  <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                    Primary
+                  </span>
+                )}
+                <svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
               </div>
-              <div className="text-left">
-                <p className="font-medium text-gray-900">{wallet.wallet_name}</p>
-                <p className="text-sm text-gray-500">{wallet.provider.display_name}</p>
-              </div>
-            </div>
-            {wallet.is_primary && (
-              <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
-                Primary
-              </span>
-            )}
-          </button>
-        ))}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
-
   const renderPhoneStep = () => (
     <div>
-      <h2 className="text-xl font-semibold text-gray-900 mb-4 text-center">Enter Your Phone Number</h2>
+      <h2 className="text-xl font-semibold text-gray-900 mb-4 text-center">
+        {isGuestPayment ? 'Enter Your Phone Number' : 'Enter Your Phone Number'}
+      </h2>
       <p className="text-gray-600 mb-6 text-center">
         Enter your {selectedWallet?.provider.display_name} wallet phone number
+        {isGuestPayment && (
+          <span className="block text-sm text-blue-600 mt-1">
+            Guest checkout - no account required
+          </span>
+        )}
       </p>
       
       <form onSubmit={handlePhoneSubmit} className="space-y-4">
@@ -266,7 +346,7 @@ const PaymentWidget = () => {
     </div>
   );
 
-  const renderCompletedStep = () => (
+ const renderCompletedStep = () => (
     <div className="text-center">
       <div className="mb-6">
         <svg className="mx-auto h-12 w-12 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -274,12 +354,30 @@ const PaymentWidget = () => {
         </svg>
       </div>
       <h2 className="text-xl font-semibold text-green-900 mb-2">Payment Successful!</h2>
-      <p className="text-gray-600 mb-4">Your payment has been processed successfully.</p>
+      <p className="text-gray-600 mb-4">
+        {isGuestPayment 
+          ? 'Your guest payment has been processed successfully.' 
+          : 'Your payment has been processed successfully.'
+        }
+      </p>
+      
+      {isGuestPayment && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+          <p className="text-sm text-yellow-800">
+            <strong>Guest Payment:</strong> Your transaction was completed successfully. 
+            Consider creating an account for faster future payments and transaction history.
+          </p>
+        </div>
+      )}
+      
       {paymentSession && (
         <div className="bg-gray-50 rounded-lg p-4 mb-4">
           <div className="text-sm text-gray-600 space-y-1">
             <p><span className="font-medium">Amount:</span> {paymentSession.amount} {paymentSession.currency}</p>
             <p><span className="font-medium">Merchant:</span> {paymentSession.merchant_name}</p>
+            {isGuestPayment && (
+              <p><span className="font-medium">Phone:</span> {phoneNumber}</p>
+            )}
           </div>
         </div>
       )}

@@ -23,12 +23,12 @@ const PaymentTest = () => {
   const [formData, setFormData] = useState({
     amount: "100.00",
     currency: "MRU",
-    description: "Test Payment",
-    customer_email: "customer@example.com",
+    description: "Paiement Test",
+    customer_email: "client@exemple.com",
     customer_phone: "+22212345678",
-    success_url: "https://example.com/success",
-    cancel_url: "https://example.com/cancel",
-    webhook_url: "https://example.com/webhook",
+    success_url: "https://exemple.com/success",
+    cancel_url: "https://exemple.com/cancel",
+    webhook_url: "https://exemple.com/webhook",
     metadata: '{"order_id": "test_123"}',
   });
 
@@ -42,14 +42,14 @@ const PaymentTest = () => {
     try {
       const response = await paymentService.getAPIKeys();
 
-      console.log("API Keys response:", response.data);
+      console.log("Réponse des clés API:", response.data);
 
       const apiKeysData = response.data.results || response.data || [];
       const activeKeys = Array.isArray(apiKeysData)
         ? apiKeysData.filter((key) => key.is_active)
         : [];
 
-      // Merge with recently created keys that have the actual key value
+      // Fusionner avec les clés récemment créées qui ont la valeur réelle de la clé
       const mergedKeys = activeKeys.map((key) => {
         const recentKey = recentlyCreatedKeys.find(
           (recent) => recent.id === key.id
@@ -59,17 +59,17 @@ const PaymentTest = () => {
 
       setApiKeys(mergedKeys);
 
-      // Set the first key that has an actual key value
+      // Définir la première clé qui a une valeur réelle
       const keyWithValue = mergedKeys.find(
         (key) => key.key && key.key.startsWith("nxt_")
       );
       if (keyWithValue) {
         setSelectedApiKey(keyWithValue.key);
-        console.log("Selected API key:", keyWithValue.key);
+        console.log("Clé API sélectionnée:", keyWithValue.key);
       }
     } catch (error) {
-      notifications.apiError(error, 'Failed to load API keys');
-      console.error("Error fetching API keys:", error);
+      notifications.apiError(error, 'Échec du chargement des clés API');
+      console.error("Erreur lors du chargement des clés API:", error);
       setApiKeys([]);
     }
   };
@@ -93,7 +93,7 @@ const PaymentTest = () => {
     e.preventDefault();
     
     if (!selectedApiKey) {
-      notifications.warning('Please select or enter an API key first 🔑');
+      notifications.warning('Veuillez sélectionner ou entrer une clé API d\'abord 🔑');
       return;
     }
 
@@ -106,7 +106,7 @@ const PaymentTest = () => {
         try {
           metadata = JSON.parse(formData.metadata);
         } catch (e) {
-          notifications.error('Invalid JSON in metadata field. Please check your syntax 📝');
+          notifications.error('JSON invalide dans le champ metadata. Veuillez vérifier votre syntaxe 📝');
           setLoading(false);
           return;
         }
@@ -124,26 +124,26 @@ const PaymentTest = () => {
         metadata,
       };
 
-      // Use promise notification for payment session creation
+      // Utiliser la notification de promesse pour la création de session de paiement
       const response = await notifications.promise(
         paymentService.createPaymentSession(paymentData, selectedApiKey),
         {
-          loading: 'Creating payment session...',
-          success: 'Payment session created successfully! 🎉',
-          error: 'Failed to create payment session'
+          loading: 'Création de la session de paiement...',
+          success: 'Session de paiement créée avec succès ! 🎉',
+          error: 'Échec de la création de la session de paiement'
         }
       );
       
       setSessionResult(response.data);
       
-      // Show additional helpful notification
-      notifications.info('Payment session ready! You can now test the payment widget 💳', {
+      // Afficher une notification d'aide supplémentaire
+      notifications.info('Session de paiement prête ! Vous pouvez maintenant tester le widget de paiement 💳', {
         duration: 6000,
       });
       
     } catch (error) {
-      // Error already handled by promise notification
-      console.error('Payment session creation failed:', error);
+      // Erreur déjà gérée par la notification de promesse
+      console.error('Échec de la création de la session de paiement:', error);
     } finally {
       setLoading(false);
     }
@@ -163,16 +163,16 @@ const PaymentTest = () => {
         "width=600,height=800,scrollbars=yes,resizable=yes"
       );
       
-      // Show helpful notification
-      notifications.info('Payment widget opened! Complete the test payment to see the flow 🔄');
+      // Afficher une notification utile
+      notifications.info('Widget de paiement ouvert ! Complétez le paiement test pour voir le flux 🔄');
     } else {
-      notifications.warning('No payment session available. Please create one first!');
+      notifications.warning('Aucune session de paiement disponible. Veuillez en créer une d\'abord !');
     }
   };
 
   const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text);
-    notifications.success('Payment URL copied to clipboard! 📋', {
+    notifications.success('URL de paiement copiée dans le presse-papiers ! 📋', {
       duration: 3000,
     });
   };
@@ -186,10 +186,10 @@ const PaymentTest = () => {
       >
         <div className="text-center">
           <h2 className="text-xl font-semibold text-gray-900 mb-2">
-            Access Denied
+            Accès Refusé
           </h2>
           <p className="text-gray-600">
-            This page is only accessible to merchants.
+            Cette page n'est accessible qu'aux marchands.
           </p>
         </div>
       </motion.div>
@@ -204,7 +204,7 @@ const PaymentTest = () => {
       className="min-h-screen bg-gray-50"
     >
       <div className="lg:px-30 py-6">
-        {/* Header */}
+        {/* En-tête */}
         <motion.div
           initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -214,10 +214,10 @@ const PaymentTest = () => {
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="mb-4 md:mb-0">
               <motion.h1 variants={textVariant(0.1)} className="text-2xl font-bold text-white">
-                Payment Integration Test
+                Test d'Intégration de Paiement
               </motion.h1>
               <motion.p variants={textVariant(0.2)} className="mt-1 text-blue-100">
-                Test your payment integration with simulated transactions
+                Testez votre intégration de paiement avec des transactions simulées
               </motion.p>
             </div>
           </div>
@@ -229,30 +229,30 @@ const PaymentTest = () => {
           animate="show"
           className="grid grid-cols-1 lg:grid-cols-2 gap-6"
         >
-          {/* Test Form */}
+          {/* Formulaire de Test */}
           <motion.div
             variants={fadeIn('right', 'spring', 0.2, 0.75)}
             className="bg-white rounded-lg shadow p-6"
           >
             <h2 className="text-lg font-medium text-gray-900 mb-4">
-              Create Test Payment Session
+              Créer une Session de Paiement Test
             </h2>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="mb-4">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Or paste API key directly:
+                  Ou collez la clé API directement :
                 </label>
                 <motion.input
                   whileFocus={{ scale: 1.01 }}
                   type="text"
                   value={selectedApiKey}
                   onChange={(e) => setSelectedApiKey(e.target.value)}
-                  placeholder="Paste your API key here (nxt_test_...)"
+                  placeholder="Collez votre clé API ici (nxt_test_...)"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md"
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  💡 Get your API key from the API Keys section
+                  💡 Obtenez votre clé API depuis la section Clés API
                 </p>
               </div>
               
@@ -262,7 +262,7 @@ const PaymentTest = () => {
               >
                 <motion.div variants={fadeIn('up', 'spring', 0.1, 0.75)}>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Amount
+                    Montant
                   </label>
                   <motion.input
                     whileFocus={{ scale: 1.01 }}
@@ -279,7 +279,7 @@ const PaymentTest = () => {
 
                 <motion.div variants={fadeIn('up', 'spring', 0.15, 0.75)}>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Currency
+                    Devise
                   </label>
                   <motion.select
                     whileFocus={{ scale: 1.01 }}
@@ -288,8 +288,8 @@ const PaymentTest = () => {
                     onChange={handleChange}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   >
-                    <option value="MRU">MRU - Mauritanian Ouguiya</option>
-                    <option value="USD">USD - US Dollar</option>
+                    <option value="MRU">MRU - Ouguiya mauritanienne</option>
+                    <option value="USD">USD - Dollar américain</option>
                     <option value="EUR">EUR - Euro</option>
                   </motion.select>
                 </motion.div>
@@ -306,7 +306,7 @@ const PaymentTest = () => {
                   value={formData.description}
                   onChange={handleChange}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Payment description"
+                  placeholder="Description du paiement"
                   required
                 />
               </motion.div>
@@ -317,7 +317,7 @@ const PaymentTest = () => {
               >
                 <motion.div variants={fadeIn('up', 'spring', 0.25, 0.75)}>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Customer Email
+                    Email du Client
                   </label>
                   <motion.input
                     whileFocus={{ scale: 1.01 }}
@@ -326,14 +326,14 @@ const PaymentTest = () => {
                     value={formData.customer_email}
                     onChange={handleChange}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="customer@example.com"
+                    placeholder="client@exemple.com"
                     required
                   />
                 </motion.div>
 
                 <motion.div variants={fadeIn('up', 'spring', 0.3, 0.75)}>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Customer Phone
+                    Téléphone du Client
                   </label>
                   <motion.input
                     whileFocus={{ scale: 1.01 }}
@@ -349,7 +349,7 @@ const PaymentTest = () => {
 
               <motion.div variants={fadeIn('up', 'spring', 0.35, 0.75)}>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Success URL
+                  URL de Succès
                 </label>
                 <motion.input
                   whileFocus={{ scale: 1.01 }}
@@ -358,14 +358,14 @@ const PaymentTest = () => {
                   value={formData.success_url}
                   onChange={handleChange}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="https://example.com/success"
+                  placeholder="https://exemple.com/success"
                   required
                 />
               </motion.div>
 
               <motion.div variants={fadeIn('up', 'spring', 0.4, 0.75)}>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Cancel URL
+                  URL d'Annulation
                 </label>
                 <motion.input
                   whileFocus={{ scale: 1.01 }}
@@ -374,14 +374,14 @@ const PaymentTest = () => {
                   value={formData.cancel_url}
                   onChange={handleChange}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="https://example.com/cancel"
+                  placeholder="https://exemple.com/cancel"
                   required
                 />
               </motion.div>
 
               <motion.div variants={fadeIn('up', 'spring', 0.45, 0.75)}>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Webhook URL
+                  URL Webhook
                 </label>
                 <motion.input
                   whileFocus={{ scale: 1.01 }}
@@ -390,13 +390,13 @@ const PaymentTest = () => {
                   value={formData.webhook_url}
                   onChange={handleChange}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="https://example.com/webhook"
+                  placeholder="https://exemple.com/webhook"
                 />
               </motion.div>
 
               <motion.div variants={fadeIn('up', 'spring', 0.5, 0.75)}>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Metadata (JSON)
+                  Métadonnées (JSON)
                 </label>
                 <motion.textarea
                   whileFocus={{ scale: 1.01 }}
@@ -405,7 +405,7 @@ const PaymentTest = () => {
                   onChange={handleChange}
                   rows="3"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                  placeholder='{"order_id": "123", "product": "Test Item"}'
+                  placeholder='{"order_id": "123", "product": "Article Test"}'
                 />
               </motion.div>
 
@@ -417,24 +417,24 @@ const PaymentTest = () => {
                 disabled={loading || !selectedApiKey}
                 className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:opacity-50"
               >
-                {loading ? "Creating Session..." : "Create Payment Session"}
+                {loading ? "Création de Session..." : "Créer une Session de Paiement"}
               </motion.button>
               
               {!selectedApiKey && (
                 <p className="text-xs text-red-500 text-center">
-                  ⚠️ Please enter an API key above to create a payment session
+                  ⚠️ Veuillez entrer une clé API ci-dessus pour créer une session de paiement
                 </p>
               )}
             </form>
           </motion.div>
 
-          {/* Result Display */}
+          {/* Affichage du Résultat */}
           <motion.div
             variants={fadeIn('left', 'spring', 0.2, 0.75)}
             className="bg-white rounded-lg shadow p-6"
           >
             <h2 className="text-lg font-medium text-gray-900 mb-4">
-              Session Result
+              Résultat de la Session
             </h2>
 
             {sessionResult ? (
@@ -448,12 +448,12 @@ const PaymentTest = () => {
                   className="bg-green-50 border border-green-200 rounded-lg p-4"
                 >
                   <h3 className="text-md font-medium text-green-800 mb-2">
-                    Payment Session Created
+                    Session de Paiement Créée
                   </h3>
                   <div className="space-y-2 text-sm">
                     <div>
                       <span className="font-medium text-green-700">
-                        Session ID:
+                        ID de Session:
                       </span>
                       <code className="ml-2 bg-green-100 px-2 py-1 rounded">
                         {sessionResult.session_id}
@@ -461,7 +461,7 @@ const PaymentTest = () => {
                     </div>
                     <div>
                       <span className="font-medium text-green-700">
-                        Status:
+                        Statut:
                       </span>
                       <span className="ml-2 capitalize">
                         {sessionResult.status}
@@ -469,7 +469,7 @@ const PaymentTest = () => {
                     </div>
                     <div>
                       <span className="font-medium text-green-700">
-                        Amount:
+                        Montant:
                       </span>
                       <span className="ml-2">
                         {sessionResult.amount} {sessionResult.currency}
@@ -477,10 +477,10 @@ const PaymentTest = () => {
                     </div>
                     <div>
                       <span className="font-medium text-green-700">
-                        Expires At:
+                        Expire le:
                       </span>
                       <span className="ml-2">
-                        {new Date(sessionResult.expires_at).toLocaleString()}
+                        {new Date(sessionResult.expires_at).toLocaleString('fr-FR')}
                       </span>
                     </div>
                   </div>
@@ -491,7 +491,7 @@ const PaymentTest = () => {
                   className="bg-blue-50 border border-blue-200 rounded-lg p-4"
                 >
                   <h4 className="font-medium text-blue-800 mb-2">
-                    Payment URL
+                    URL de Paiement
                   </h4>
                   <div className="bg-white border border-blue-300 rounded p-2 font-mono text-sm break-all">
                     {sessionResult.payment_url}
@@ -503,7 +503,7 @@ const PaymentTest = () => {
                       onClick={openPaymentWidget}
                       className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
                     >
-                      Test Payment Widget
+                      Tester le Widget de Paiement
                     </motion.button>
                     <motion.button
                       whileHover={{ scale: 1.05 }}
@@ -511,7 +511,7 @@ const PaymentTest = () => {
                       onClick={() => copyToClipboard(sessionResult.payment_url)}
                       className="border border-blue-300 text-blue-700 px-4 py-2 rounded text-sm hover:bg-blue-50"
                     >
-                      Copy URL
+                      Copier l'URL
                     </motion.button>
                   </div>
                 </motion.div>
@@ -521,7 +521,7 @@ const PaymentTest = () => {
                   className="bg-gray-50 border border-gray-200 rounded-lg p-4"
                 >
                   <h4 className="font-medium text-gray-800 mb-2">
-                    Full Response
+                    Réponse Complète
                   </h4>
                   <pre className="bg-white border border-gray-300 rounded p-3 text-xs overflow-auto max-h-40">
                     {JSON.stringify(sessionResult, null, 2)}
@@ -550,14 +550,14 @@ const PaymentTest = () => {
                   />
                 </motion.svg>
                 <p className="mt-2">
-                  Create a payment session to see the result here
+                  Créez une session de paiement pour voir le résultat ici
                 </p>
               </motion.div>
             )}
           </motion.div>
         </motion.div>
 
-        {/* Test Scenarios */}
+        {/* Scénarios de Test */}
         <motion.div
           variants={fadeIn('up', 'spring', 0.3, 0.75)}
           initial="hidden"
@@ -565,7 +565,7 @@ const PaymentTest = () => {
           className="mt-6 bg-white rounded-lg shadow p-6"
         >
           <h2 className="text-lg font-medium text-gray-900 mb-4">
-            Test Scenarios
+            Scénarios de Test
           </h2>
           <motion.div 
             variants={staggerContainer}
@@ -573,32 +573,32 @@ const PaymentTest = () => {
           >
             {[
               {
-                title: "Successful Payment",
-                description: "Test a successful payment flow",
+                title: "Paiement Réussi",
+                description: "Testez un flux de paiement réussi",
                 points: [
-                  "• Use any phone number",
-                  "• Use OTP: 123456",
-                  "• Payment will be approved"
+                  "• Utilisez n'importe quel numéro de téléphone",
+                  "• Utilisez OTP : 123456",
+                  "• Le paiement sera approuvé"
                 ],
                 color: "green"
               },
               {
-                title: "Failed Payment",
-                description: "Test a failed payment scenario",
+                title: "Paiement Échoué",
+                description: "Testez un scénario de paiement échoué",
                 points: [
-                  "• Use phone: +22299999999",
-                  "• Use any OTP",
-                  "• Payment will fail (insufficient funds)"
+                  "• Utilisez téléphone : +22299999999",
+                  "• Utilisez n'importe quel OTP",
+                  "• Le paiement échouera (fonds insuffisants)"
                 ],
                 color: "red"
               },
               {
-                title: "Invalid OTP",
-                description: "Test invalid OTP handling",
+                title: "OTP Invalide",
+                description: "Testez la gestion des OTP invalides",
                 points: [
-                  "• Use any phone number",
-                  "• Use wrong OTP",
-                  "• Will show OTP error"
+                  "• Utilisez n'importe quel numéro de téléphone",
+                  "• Utilisez un mauvais OTP",
+                  "• Affichera une erreur OTP"
                 ],
                 color: "yellow"
               }
@@ -630,7 +630,7 @@ const PaymentTest = () => {
           </motion.div>
         </motion.div>
 
-        {/* Integration Code Example */}
+        {/* Exemple de Code d'Intégration */}
         <motion.div
           variants={fadeIn('up', 'spring', 0.4, 0.75)}
           initial="hidden"
@@ -638,37 +638,37 @@ const PaymentTest = () => {
           className="mt-6 bg-white rounded-lg shadow p-6"
         >
           <h2 className="text-lg font-medium text-gray-900 mb-4">
-            Integration Example
+            Exemple d'Intégration
           </h2>
           <motion.div 
             whileHover={{ scale: 1.01 }}
             className="bg-gray-50 rounded-lg p-4"
           >
             <h3 className="text-sm font-medium text-gray-800 mb-2">
-              JavaScript/Node.js Example
+              Exemple JavaScript/Node.js
             </h3>
             <pre className="text-xs overflow-x-auto">
-              {`// Create payment session
+              {`// Créer une session de paiement
 const response = await fetch('/api/payment/sessions/', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': 'Bearer YOUR_API_KEY'
+    'Authorization': 'Bearer VOTRE_CLÉ_API'
   },
   body: JSON.stringify({
     amount: 100.00,
     currency: 'MRU',
-    description: 'Order #12345',
-    customer_email: 'customer@example.com',
-    success_url: 'https://yoursite.com/success',
-    cancel_url: 'https://yoursite.com/cancel',
-    webhook_url: 'https://yoursite.com/webhook'
+    description: 'Commande #12345',
+    customer_email: 'client@exemple.com',
+    success_url: 'https://votresite.com/success',
+    cancel_url: 'https://votresite.com/cancel',
+    webhook_url: 'https://votresite.com/webhook'
   })
 });
 
 const session = await response.json();
 
-// Redirect user to payment URL
+// Rediriger l'utilisateur vers l'URL de paiement
 window.location.href = session.payment_url;`}
             </pre>
           </motion.div>

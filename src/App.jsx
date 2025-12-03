@@ -1,5 +1,5 @@
 // Updated App.jsx with Toast Integration
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import Home from './pages/Home';
 import About from './pages/About';
@@ -10,7 +10,7 @@ import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 import Profile from './pages/profile/Profile';
 import Layout from './components/Layout';
-
+// import TransactionDetails from './pages/TransactionDetails';
 // Import new payment-related pages
 import MerchantWallets from './pages/MerchantWallets';
 import APIKeysManagement from './pages/APIKeysManagement';
@@ -42,10 +42,17 @@ function AppContent() {
 
 function AppWithAuth() {
   const { user, isAuthenticated } = useAuth();
+  const location = useLocation();
+
+  // Check if current route is PaymentWidget
+  const isPaymentWidget = location.pathname.startsWith('/payment/');
+  // const isAboutWidget = location.pathname.startsWith('/about/');
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar />
+      {/* Conditionally render Navbar - hide for PaymentWidget */}
+      {!isPaymentWidget && <Navbar />}
+
       <main className="flex-grow">
         <Routes>
           {/* Public routes */}
@@ -53,6 +60,8 @@ function AppWithAuth() {
           <Route path="/about" element={<About />} />
           <Route path="/history" element={<TransactionHistory />} />
           <Route path="/personelprofile" element={<PersonnelProfile />} />
+          <Route path="documentation" element={<Documentation />} />
+
           
           {/* Authentication routes */}
           <Route path="/login" element={<Login />} />
@@ -70,7 +79,8 @@ function AppWithAuth() {
             <Route path="wallets" element={<MerchantWallets />} />
             <Route path="api-keys" element={<APIKeysManagement />} />
             <Route path="test-payment" element={<PaymentTest />} />
-            <Route path="documentation" element={<Documentation />} />
+            {/* <Route path="documentation" element={<Documentation />} /> */}
+            {/* <Route path="/transaction/:transactionId" element={<TransactionDetails />} /> */}
           </Route>
           
           {/* Catch all route */}

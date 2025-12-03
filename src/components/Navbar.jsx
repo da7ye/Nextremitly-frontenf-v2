@@ -14,7 +14,7 @@ export default function Navbar() {
   const notificationDropdownRef = useRef(null);
   const mobileMenuRef = useRef(null);
 
-  // Close dropdowns when clicking outside
+  // Fermer les menus déroulants en cliquant à l'extérieur
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (profileDropdownRef.current && !profileDropdownRef.current.contains(event.target)) {
@@ -24,7 +24,7 @@ export default function Navbar() {
         setIsNotificationDropdownOpen(false);
       }
       if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target) && 
-          !event.target.closest('button[aria-label="Mobile menu"]')) {
+          !event.target.closest('button[aria-label="Menu mobile"]')) {
         setIsMobileMenuOpen(false);
       }
     };
@@ -45,7 +45,7 @@ export default function Navbar() {
   const navLinks = isAuthenticated ? [
     { 
       path: '/', 
-      label: 'Dashboard', 
+      label: 'Tableau de Bord', 
       icon: 'M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z M3 7l9 6 9-6' 
     },
     { 
@@ -56,48 +56,48 @@ export default function Navbar() {
     ...(user?.user_type === 'merchant' ? [
       { 
         path: '/wallets', 
-        label: 'Wallets', 
+        label: 'Portefeuilles', 
         icon: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z' 
       },
       { 
         path: '/api-keys', 
-        label: 'API Keys', 
+        label: 'Clés API', 
         icon: 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z' 
       },
       { 
         path: '/test-payment', 
-        label: 'Test Payment', 
+        label: 'Test Paiement', 
         icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z' 
       },
       { 
         path: '/documentation', 
-        label: 'Docs', 
+        label: 'Documentation', 
         icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253' 
       }
     ] : [])
   ] : [];
 
-  // Mock notifications
+  // Notifications fictives
   const notifications = [
     { 
       id: 1, 
-      title: 'New payment received', 
-      message: 'You received 250 MRU from John Doe', 
-      time: '2 min ago', 
+      title: 'Nouveau paiement reçu', 
+      message: 'Vous avez reçu 250 MRU de John Doe', 
+      time: 'Il y a 2 min', 
       unread: true 
     },
     { 
       id: 2, 
-      title: 'Transaction completed', 
-      message: 'Payment to merchant ABC completed', 
-      time: '1 hour ago', 
+      title: 'Transaction complétée', 
+      message: 'Paiement au marchand ABC complété', 
+      time: 'Il y a 1 heure', 
       unread: false 
     },
     { 
       id: 3, 
-      title: 'API key expiring', 
-      message: 'Your API key expires in 7 days', 
-      time: '2 days ago', 
+      title: 'Clé API expirant', 
+      message: 'Votre clé API expire dans 7 jours', 
+      time: 'Il y a 2 jours', 
       unread: false 
     },
   ];
@@ -111,7 +111,7 @@ export default function Navbar() {
       transition={{ duration: 0.3 }}
       className="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-16 ">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center">
@@ -136,7 +136,7 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Desktop Navigation */}
+          {/* Navigation Bureau */}
           <div className="hidden md:flex items-center space-x-1">
             {navLinks.map((link) => (
               <Link
@@ -163,7 +163,7 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* Right side */}
+          {/* Côté droit */}
           <div className="flex items-center space-x-3">
             {isAuthenticated ? (
               <>
@@ -188,7 +188,7 @@ export default function Navbar() {
                     )}
                   </motion.button>
 
-                  {/* Notifications Dropdown */}
+                  {/* Menu déroulant des notifications */}
                   <AnimatePresence>
                     {isNotificationDropdownOpen && (
                       <motion.div
@@ -226,7 +226,7 @@ export default function Navbar() {
                         </div>
                         <div className="px-4 py-2 border-t border-gray-200">
                           <button className="text-sm text-blue-600 hover:text-blue-800 font-medium">
-                            View all notifications
+                            Voir toutes les notifications
                           </button>
                         </div>
                       </motion.div>
@@ -234,7 +234,7 @@ export default function Navbar() {
                   </AnimatePresence>
                 </div>
 
-                {/* User Profile Dropdown */}
+                {/* Menu déroulant du profil utilisateur */}
                 <div className="relative" ref={profileDropdownRef}>
                   <motion.button
                     whileTap={{ scale: 0.95 }}
@@ -249,7 +249,7 @@ export default function Navbar() {
                         {user?.email?.split('@')[0]}
                       </p>
                       <p className="text-xs text-gray-600 capitalize truncate">
-                        {user?.user_type}
+                        {user?.user_type === 'merchant' ? 'Marchand' : 'Personnel'}
                       </p>
                     </div>
                     <motion.svg 
@@ -263,7 +263,7 @@ export default function Navbar() {
                     </motion.svg>
                   </motion.button>
 
-                  {/* Profile Dropdown */}
+                  {/* Menu déroulant du profil */}
                   <AnimatePresence>
                     {isProfileDropdownOpen && (
                       <motion.div
@@ -276,7 +276,7 @@ export default function Navbar() {
                         <div className="px-4 py-2 border-b border-gray-200">
                           <p className="text-sm font-medium text-gray-900 truncate">{user?.email}</p>
                           <p className="text-xs text-gray-600 capitalize truncate">
-                            {user?.user_type} Account
+                            {user?.user_type === 'merchant' ? 'Compte Marchand' : 'Compte Personnel'}
                           </p>
                           {user?.is_verified && (
                             <motion.span 
@@ -287,7 +287,7 @@ export default function Navbar() {
                               <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                               </svg>
-                              Verified
+                              Vérifié
                             </motion.span>
                           )}
                         </div>
@@ -300,7 +300,7 @@ export default function Navbar() {
                           <svg className="w-4 h-4 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                           </svg>
-                          Profile Settings
+                          Paramètres du Profil
                         </Link>
 
                         <Link
@@ -311,7 +311,7 @@ export default function Navbar() {
                           <svg className="w-4 h-4 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                           </svg>
-                          Personnel Profile
+                          Profil du Personnel
                         </Link>
 
                         {user?.user_type === 'merchant' && (
@@ -323,7 +323,7 @@ export default function Navbar() {
                             <svg className="w-4 h-4 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1721 9z" />
                             </svg>
-                            API Management
+                            Gestion des API
                           </Link>
                         )}
 
@@ -336,7 +336,7 @@ export default function Navbar() {
                             <svg className="w-4 h-4 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                             </svg>
-                            Sign Out
+                            Se Déconnecter
                           </motion.button>
                         </div>
                       </motion.div>
@@ -350,25 +350,25 @@ export default function Navbar() {
                   to="/login"
                   className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
                 >
-                  Sign In
+                  Se Connecter
                 </Link>
                 <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
                   <Link
                     to="/register"
                     className="px-4 py-2 bg-gradient-to-r from-blue-600 to-green-600 text-white text-sm font-medium rounded-lg hover:from-blue-700 hover:to-green-700 transition-all shadow-md"
                   >
-                    Get Started
+                    Commencer
                   </Link>
                 </motion.div>
               </div>
             )}
 
-            {/* Mobile menu button */}
+            {/* Bouton menu mobile */}
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="md:hidden p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
-              aria-label="Mobile menu"
+              aria-label="Menu mobile"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 {isMobileMenuOpen ? (
@@ -381,7 +381,7 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Navigation Mobile */}
         <AnimatePresence>
           {isMobileMenuOpen && (
             <motion.div
@@ -432,7 +432,7 @@ export default function Navbar() {
                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
-                        <span>Profile</span>
+                        <span>Profil</span>
                       </Link>
                     </motion.div>
                     <motion.div
@@ -447,7 +447,7 @@ export default function Navbar() {
                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                         </svg>
-                        <span>Sign Out</span>
+                        <span>Se Déconnecter</span>
                       </button>
                     </motion.div>
                   </div>

@@ -34,16 +34,16 @@ const APIKeysManagement = () => {
       setLoading(true);
       const response = await paymentService.getAPIKeys();
       
-      console.log('API Keys response:', response);
-      console.log('API Keys data:', response.data);
+      console.log('Réponse des clés API:', response);
+      console.log('Données des clés API:', response.data);
       
       const apiKeysData = response.data.results || response.data || [];
-      console.log('Processed API keys:', apiKeysData);
+      console.log('Clés API traitées:', apiKeysData);
       
       setApiKeys(Array.isArray(apiKeysData) ? apiKeysData : []);
     } catch (error) {
-      notifications.apiError(error, 'Failed to load API keys');
-      console.error('Error fetching API keys:', error);
+      notifications.apiError(error, 'Échec du chargement des clés API');
+      console.error('Erreur lors du chargement des clés API:', error);
       setApiKeys([]);
     } finally {
       setLoading(false);
@@ -55,21 +55,21 @@ const APIKeysManagement = () => {
     setLoading(true);
   
     try {
-      // Use promise notification for seamless UX
+      // Utiliser la notification de promesse pour une UX transparente
       const response = await notifications.promise(
         paymentService.createAPIKey(formData),
         {
-          loading: 'Generating your API key...',
-          success: 'API key generated successfully! 🔑',
-          error: 'Failed to create API key'
+          loading: 'Génération de votre clé API...',
+          success: 'Clé API générée avec succès ! 🔑',
+          error: 'Échec de la création de la clé API'
         }
       );
       
-      console.log('API key creation response:', response.data);
+      console.log('Réponse de création de clé API:', response.data);
       
       setShowKey(response.data.key);
       
-      // Store the key temporarily for other components to access
+      // Stocker la clé temporairement pour que d'autres composants y aient accès
       if (response.data.key) {
         localStorage.setItem('newApiKey', JSON.stringify({
           id: response.data.id,
@@ -78,8 +78,8 @@ const APIKeysManagement = () => {
         }));
       }
       
-      // Show additional info about the key
-      notifications.info('⚠️ Save this key now! You won\'t be able to see it again for security reasons.', {
+      // Afficher des informations supplémentaires sur la clé
+      notifications.info('⚠️ Sauvegardez cette clé maintenant ! Vous ne pourrez plus la voir pour des raisons de sécurité.', {
         duration: 8000,
       });
       
@@ -87,32 +87,32 @@ const APIKeysManagement = () => {
       resetForm();
       fetchAPIKeys();
     } catch (error) {
-      // Error already handled by promise notification
-      console.error('API key creation failed:', error);
+      // Erreur déjà gérée par la notification de promesse
+      console.error('Échec de la création de la clé API:', error);
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = async (keyData) => {
-    // Use custom notification with confirmation
+    // Utiliser une notification personnalisée avec confirmation
     notifications.custom(
-      `Are you sure you want to delete "${keyData.name}"? This action cannot be undone.`,
-      'Delete',
+      `Êtes-vous sûr de vouloir supprimer "${keyData.name}" ? Cette action ne peut pas être annulée.`,
+      'Supprimer',
       async () => {
         try {
           await notifications.promise(
             paymentService.deleteAPIKey(keyData.id),
             {
-              loading: 'Deleting API key...',
-              success: `${keyData.name} deleted successfully 🗑️`,
-              error: 'Failed to delete API key'
+              loading: 'Suppression de la clé API...',
+              success: `${keyData.name} supprimée avec succès 🗑️`,
+              error: 'Échec de la suppression de la clé API'
             }
           );
           
           fetchAPIKeys();
         } catch (error) {
-          console.error('Delete failed:', error);
+          console.error('Échec de la suppression:', error);
         }
       },
       {
@@ -122,22 +122,22 @@ const APIKeysManagement = () => {
   };
 
   const handleToggleActive = async (key) => {
-    const action = key.is_active ? 'deactivate' : 'activate';
-    const actionText = key.is_active ? 'deactivated' : 'activated';
+    const action = key.is_active ? 'désactiver' : 'activer';
+    const actionText = key.is_active ? 'désactivée' : 'activée';
     
     try {
       await notifications.promise(
         paymentService.updateAPIKey(key.id, { is_active: !key.is_active }),
         {
-          loading: `${action.charAt(0).toUpperCase() + action.slice(1)}ing API key...`,
-          success: `API key ${actionText} successfully! ${key.is_active ? '⏸️' : '▶️'}`,
-          error: `Failed to ${action} API key`
+          loading: `${action.charAt(0).toUpperCase() + action.slice(1)} la clé API...`,
+          success: `Clé API ${actionText} avec succès ! ${key.is_active ? '⏸️' : '▶️'}`,
+          error: `Échec de ${action} la clé API`
         }
       );
       
       fetchAPIKeys();
     } catch (error) {
-      console.error('Toggle failed:', error);
+      console.error('Échec de la bascule:', error);
     }
   };
 
@@ -154,12 +154,12 @@ const APIKeysManagement = () => {
   const handleCancel = () => {
     setShowForm(false);
     resetForm();
-    notifications.info('API key creation cancelled 👋');
+    notifications.info('Création de clé API annulée 👋');
   };
 
   const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text);
-    notifications.success('API key copied to clipboard! 📋', {
+    notifications.success('Clé API copiée dans le presse-papiers ! 📋', {
       duration: 3000,
     });
   };
@@ -188,7 +188,7 @@ const APIKeysManagement = () => {
       className="min-h-screen bg-gray-50"
     >
       <div className="lg:px-30 py-6">
-        {/* Header */}
+        {/* En-tête */}
         <motion.div
           initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -198,10 +198,10 @@ const APIKeysManagement = () => {
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="mb-4 md:mb-0">
               <motion.h1 variants={textVariant(0.1)} className="text-2xl font-bold text-white">
-                API Keys Management
+                Gestion des API KEYS
               </motion.h1>
               <motion.p variants={textVariant(0.2)} className="mt-1 text-blue-100">
-                Generate and manage API keys for your ecommerce integration
+                Générez et gérez les clés API pour votre intégration e-commerce
               </motion.p>
             </div>
             <motion.button
@@ -209,25 +209,25 @@ const APIKeysManagement = () => {
               whileTap={{ scale: 0.95 }}
               onClick={() => {
                 setShowForm(true);
-                notifications.info('Fill out the form to generate a new API key 🔑');
+                notifications.info('Remplissez le formulaire pour générer une nouvelle clé API 🔑');
               }}
               className="bg-white text-blue-600 px-4 py-2 rounded-md font-medium hover:bg-blue-50"
             >
-              Generate New API Key
+              Générer une Nouvelle Clé API
             </motion.button>
           </div>
         </motion.div>
 
-        {/* Show Generated Key */}
+        {/* Afficher la Clé Générée */}
         {showKey && (
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="bg-green-50 border border-green-200 rounded-lg p-6 mb-6"
           >
-            <h3 className="text-lg font-medium text-green-800 mb-2">API Key Generated Successfully!</h3>
+            <h3 className="text-lg font-medium text-green-800 mb-2">Clé API Générée avec Succès !</h3>
             <p className="text-sm text-green-700 mb-4">
-              Please copy this API key now. You won't be able to see it again for security reasons.
+              Veuillez copier cette clé API maintenant. Vous ne pourrez plus la voir pour des raisons de sécurité.
             </p>
             <motion.div 
               whileHover={{ scale: 1.01 }}
@@ -242,24 +242,24 @@ const APIKeysManagement = () => {
                 onClick={() => copyToClipboard(showKey)}
                 className="px-4 py-2 bg-green-600 text-white rounded-md text-sm font-medium hover:bg-green-700"
               >
-                Copy to Clipboard
+                Copier dans le Presse-papiers
               </motion.button>
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => {
                   setShowKey(null);
-                  notifications.info('Key hidden. Remember to save it securely! 🔒');
+                  notifications.info('Clé masquée. N\'oubliez pas de la sauvegarder en sécurité ! 🔒');
                 }}
                 className="px-4 py-2 border border-green-300 text-green-700 rounded-md text-sm font-medium hover:bg-green-50"
               >
-                Close
+                Fermer
               </motion.button>
             </div>
           </motion.div>
         )}
 
-        {/* API Key Form */}
+        {/* Formulaire de Clé API */}
         {showForm && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -267,13 +267,13 @@ const APIKeysManagement = () => {
             transition={{ duration: 0.3 }}
             className="bg-white rounded-lg shadow p-6 mb-6"
           >
-            <h2 className="text-lg font-medium text-gray-900 mb-4">Generate New API Key</h2>
+            <h2 className="text-lg font-medium text-gray-900 mb-4">Générer une Nouvelle Clé API</h2>
             
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    API Key Name
+                    Nom de la Clé API
                   </label>
                   <motion.input
                     whileFocus={{ scale: 1.01 }}
@@ -281,13 +281,13 @@ const APIKeysManagement = () => {
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="e.g., Production API Key, Test Integration"
+                    placeholder="ex: Clé API Production, Intégration Test"
                     required
                   />
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-3">Environment</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">Environnement</label>
                   <div className="flex space-x-4">
                     <label className="flex items-center">
                       <motion.input
@@ -298,7 +298,7 @@ const APIKeysManagement = () => {
                         onChange={(e) => setFormData(prev => ({ ...prev, is_test_mode: true }))}
                         className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                       />
-                      <span className="ml-2 text-sm text-gray-700">Test Mode</span>
+                      <span className="ml-2 text-sm text-gray-700">Mode Test</span>
                     </label>
                     <label className="flex items-center">
                       <motion.input
@@ -309,7 +309,7 @@ const APIKeysManagement = () => {
                         onChange={(e) => setFormData(prev => ({ ...prev, is_test_mode: false }))}
                         className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                       />
-                      <span className="ml-2 text-sm text-gray-700">Live Mode</span>
+                      <span className="ml-2 text-sm text-gray-700">Mode Production</span>
                     </label>
                   </div>
                 </div>
@@ -325,7 +325,7 @@ const APIKeysManagement = () => {
                         onChange={(e) => setFormData(prev => ({ ...prev, can_create_sessions: e.target.checked }))}
                         className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                       />
-                      <span className="ml-2 text-sm text-gray-700">Create Payment Sessions</span>
+                      <span className="ml-2 text-sm text-gray-700">Créer des Sessions de Paiement</span>
                     </label>
                     
                     <label className="flex items-center">
@@ -336,7 +336,7 @@ const APIKeysManagement = () => {
                         onChange={(e) => setFormData(prev => ({ ...prev, can_view_transactions: e.target.checked }))}
                         className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                       />
-                      <span className="ml-2 text-sm text-gray-700">View Transactions</span>
+                      <span className="ml-2 text-sm text-gray-700">Voir les Transactions</span>
                     </label>
                     
                     <label className="flex items-center">
@@ -347,7 +347,7 @@ const APIKeysManagement = () => {
                         onChange={(e) => setFormData(prev => ({ ...prev, can_refund: e.target.checked }))}
                         className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                       />
-                      <span className="ml-2 text-sm text-gray-700">Process Refunds</span>
+                      <span className="ml-2 text-sm text-gray-700">Traiter les Remboursements</span>
                     </label>
                   </div>
                 </div>
@@ -361,7 +361,7 @@ const APIKeysManagement = () => {
                   onClick={handleCancel}
                   className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
                 >
-                  Cancel
+                  Annuler
                 </motion.button>
                 <motion.button
                   whileHover={{ scale: 1.05 }}
@@ -370,14 +370,14 @@ const APIKeysManagement = () => {
                   disabled={loading}
                   className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {loading ? 'Generating...' : 'Generate API Key'}
+                  {loading ? 'Génération...' : 'Générer la Clé API'}
                 </motion.button>
               </div>
             </form>
           </motion.div>
         )}
 
-        {/* API Keys List */}
+        {/* Liste des Clés API */}
         <motion.div
           variants={fadeIn('up', 'spring', 0.4, 0.75)}
           initial="hidden"
@@ -385,7 +385,7 @@ const APIKeysManagement = () => {
           className="bg-white rounded-lg shadow overflow-hidden"
         >
           <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-medium text-gray-900">Your API Keys</h2>
+            <h2 className="text-lg font-medium text-gray-900">Vos Clés API</h2>
           </div>
 
           {apiKeys.length === 0 ? (
@@ -397,18 +397,18 @@ const APIKeysManagement = () => {
               <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
               </svg>
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No API keys</h3>
-              <p className="mt-1 text-sm text-gray-500">Generate your first API key to start integrating</p>
+              <h3 className="mt-2 text-sm font-medium text-gray-900">Aucune clé API</h3>
+              <p className="mt-1 text-sm text-gray-500">Générez votre première clé API pour commencer l'intégration</p>
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => {
                   setShowForm(true);
-                  notifications.info('Let\'s create your first API key! 🚀');
+                  notifications.info('Créons votre première clé API ! 🚀');
                 }}
                 className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700"
               >
-                Generate Your First API Key
+                Générer Votre Première Clé API
               </motion.button>
             </motion.div>
           ) : (
@@ -435,7 +435,7 @@ const APIKeysManagement = () => {
                             key.is_test_mode ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'
                           }`}
                         >
-                          {key.is_test_mode ? 'Test' : 'Live'}
+                          {key.is_test_mode ? 'Test' : 'Production'}
                         </motion.span>
                         {!key.is_active && (
                           <motion.span 
@@ -450,9 +450,9 @@ const APIKeysManagement = () => {
                         {key.key_prefix}...
                       </div>
                       <div className="mt-1 flex items-center space-x-4 text-xs text-gray-400">
-                        <span>Created: {new Date(key.created_at).toLocaleDateString()}</span>
+                        <span>Créée le: {new Date(key.created_at).toLocaleDateString('fr-FR')}</span>
                         {key.last_used_at && (
-                          <span>Last used: {new Date(key.last_used_at).toLocaleDateString()}</span>
+                          <span>Dernière utilisation: {new Date(key.last_used_at).toLocaleDateString('fr-FR')}</span>
                         )}
                       </div>
                       <div className="mt-2 flex items-center space-x-2">
@@ -461,7 +461,7 @@ const APIKeysManagement = () => {
                             whileHover={{ scale: 1.1 }}
                             className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800"
                           >
-                            Create Sessions
+                            Créer Sessions
                           </motion.span>
                         )}
                         {key.can_view_transactions && (
@@ -469,7 +469,7 @@ const APIKeysManagement = () => {
                             whileHover={{ scale: 1.1 }}
                             className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800"
                           >
-                            View Transactions
+                            Voir Transactions
                           </motion.span>
                         )}
                         {key.can_refund && (
@@ -477,7 +477,7 @@ const APIKeysManagement = () => {
                             whileHover={{ scale: 1.1 }}
                             className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800"
                           >
-                            Refunds
+                            Remboursements
                           </motion.span>
                         )}
                       </div>
@@ -492,7 +492,7 @@ const APIKeysManagement = () => {
                           key.is_active ? 'text-red-600 hover:text-red-800' : 'text-green-600 hover:text-green-800'
                         }`}
                       >
-                        {key.is_active ? 'Deactivate' : 'Activate'}
+                        {key.is_active ? 'Désactiver' : 'Activer'}
                       </motion.button>
                       <motion.button
                         whileHover={{ scale: 1.1 }}
@@ -500,7 +500,7 @@ const APIKeysManagement = () => {
                         onClick={() => handleDelete(key)}
                         className="text-red-600 hover:text-red-800 text-sm font-medium"
                       >
-                        Delete
+                        Supprimer
                       </motion.button>
                     </div>
                   </div>
@@ -510,38 +510,38 @@ const APIKeysManagement = () => {
           )}
         </motion.div>
 
-        {/* Integration Documentation */}
+        {/* Documentation d'Intégration */}
         <motion.div
           variants={fadeIn('up', 'spring', 0.5, 0.75)}
           initial="hidden"
           animate="show"
           className="mt-6 bg-white rounded-lg shadow p-6"
         >
-          <h2 className="text-lg font-medium text-gray-900 mb-4">Integration Guide</h2>
+          <h2 className="text-lg font-medium text-gray-900 mb-4">Guide d'Intégration</h2>
           <motion.div 
             variants={staggerContainer}
             className="prose max-w-none"
           >
             <motion.div variants={fadeIn('up', 'spring', 0.1, 0.75)}>
-              <h3 className="text-md font-medium text-gray-800">Creating a Payment Session</h3>
+              <h3 className="text-md font-medium text-gray-800">Création d'une Session de Paiement</h3>
               <motion.div 
                 whileHover={{ scale: 1.01 }}
                 className="bg-gray-50 rounded-md p-4 mt-2"
               >
                 <pre className="text-sm overflow-x-auto">
 {`POST /api/payment/sessions/
-Authorization: Bearer YOUR_API_KEY
+Authorization: Bearer VOTRE_CLÉ_API
 Content-Type: application/json
 
 {
   "amount": 100.00,
   "currency": "MRU",
-  "description": "Order #12345",
-  "customer_email": "customer@example.com",
+  "description": "Commande #12345",
+  "customer_email": "client@exemple.com",
   "customer_phone": "+222XXXXXXXX",
-  "success_url": "https://yoursite.com/success",
-  "cancel_url": "https://yoursite.com/cancel",
-  "webhook_url": "https://yoursite.com/webhook",
+  "success_url": "https://votresite.com/success",
+  "cancel_url": "https://votresite.com/cancel",
+  "webhook_url": "https://votresite.com/webhook",
   "metadata": {
     "order_id": "12345"
   }
@@ -551,7 +551,7 @@ Content-Type: application/json
             </motion.div>
             
             <motion.div variants={fadeIn('up', 'spring', 0.2, 0.75)}>
-              <h3 className="text-md font-medium text-gray-800 mt-6">Response</h3>
+              <h3 className="text-md font-medium text-gray-800 mt-6">Réponse</h3>
               <motion.div 
                 whileHover={{ scale: 1.01 }}
                 className="bg-gray-50 rounded-md p-4 mt-2"
@@ -570,9 +570,9 @@ Content-Type: application/json
             </motion.div>
 
             <motion.div variants={fadeIn('up', 'spring', 0.3, 0.75)}>
-              <h3 className="text-md font-medium text-gray-800 mt-6">Webhook Events</h3>
+              <h3 className="text-md font-medium text-gray-800 mt-6">Événements Webhook</h3>
               <p className="text-sm text-gray-600 mt-2">
-                Your webhook URL will receive POST requests when payment status changes:
+                Votre URL webhook recevra des requêtes POST lorsque le statut du paiement change :
               </p>
               <motion.div 
                 whileHover={{ scale: 1.01 }}
@@ -596,28 +596,28 @@ Content-Type: application/json
             </motion.div>
 
             <motion.div variants={fadeIn('up', 'spring', 0.4, 0.75)}>
-              <h3 className="text-md font-medium text-gray-800 mt-6">Security Best Practices</h3>
+              <h3 className="text-md font-medium text-gray-800 mt-6">Bonnes Pratiques de Sécurité</h3>
               <ul className="list-disc list-inside space-y-1 text-sm text-gray-600 mt-2">
-                <motion.li whileHover={{ x: 5 }}>• Always use HTTPS for webhook URLs</motion.li>
-                <motion.li whileHover={{ x: 5 }}>• Verify webhook signatures (when available)</motion.li>
-                <motion.li whileHover={{ x: 5 }}>• Store API keys securely as environment variables</motion.li>
-                <motion.li whileHover={{ x: 5 }}>• Use test keys for development and staging</motion.li>
-                <motion.li whileHover={{ x: 5 }}>• Regularly rotate your API keys</motion.li>
-                <motion.li whileHover={{ x: 5 }}>• Monitor API key usage and deactivate unused keys</motion.li>
+                <motion.li whileHover={{ x: 5 }}>• Utilisez toujours HTTPS pour les URLs webhook</motion.li>
+                <motion.li whileHover={{ x: 5 }}>• Vérifiez les signatures webhook (quand disponible)</motion.li>
+                <motion.li whileHover={{ x: 5 }}>• Stockez les clés API en sécurité comme variables d'environnement</motion.li>
+                <motion.li whileHover={{ x: 5 }}>• Utilisez les clés de test pour le développement et la pré-production</motion.li>
+                <motion.li whileHover={{ x: 5 }}>• Faites régulièrement tourner vos clés API</motion.li>
+                <motion.li whileHover={{ x: 5 }}>• Surveillez l'utilisation des clés API et désactivez les clés inutilisées</motion.li>
               </ul>
             </motion.div>
 
             <motion.div variants={fadeIn('up', 'spring', 0.5, 0.75)}>
-              <h3 className="text-md font-medium text-gray-800 mt-6">Error Codes</h3>
+              <h3 className="text-md font-medium text-gray-800 mt-6">Codes d'Erreur</h3>
               <motion.div 
                 variants={staggerContainer}
                 className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2"
               >
                 {[
-                  { code: '400', name: 'Bad Request', desc: 'Invalid request parameters' },
-                  { code: '401', name: 'Unauthorized', desc: 'Invalid or missing API key' },
-                  { code: '403', name: 'Forbidden', desc: 'Insufficient permissions' },
-                  { code: '429', name: 'Rate Limited', desc: 'Too many requests' }
+                  { code: '400', name: 'Requête Incorrecte', desc: 'Paramètres de requête invalides' },
+                  { code: '401', name: 'Non Autorisé', desc: 'Clé API invalide ou manquante' },
+                  { code: '403', name: 'Interdit', desc: 'Permissions insuffisantes' },
+                  { code: '429', name: 'Limite de Débit', desc: 'Trop de requêtes' }
                 ].map((item, index) => (
                   <motion.div
                     key={index}

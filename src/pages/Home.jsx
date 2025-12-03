@@ -1,9 +1,10 @@
+// Home.jsx
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { paymentService } from '../api/payment';
 import Alert from '../components/ui/Alert';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   MotionDiv,
   MotionButton,
@@ -13,13 +14,14 @@ import {
   textVariant 
 } from '../utils/motion';
 
-
 // Updated Home.jsx with Framer Motion animations
 const HomeScreen = () => {
   const { user, isAuthenticated } = useAuth();
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showServiceMessage, setShowServiceMessage] = useState(false);
+  const [serviceMessage, setServiceMessage] = useState('');
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -47,7 +49,73 @@ const HomeScreen = () => {
   };
 
   const getMockData = () => {
-    // ... (keep your existing mock data function)
+    if (user?.user_type === 'merchant') {
+      return {
+        total_revenue: 12500.75,
+        daily_revenue: 450.25,
+        pending_amount: 1200.50,
+        active_wallets_count: 5,
+        total_transactions: 156,
+        successful_transactions: 142,
+        recent_transactions: [
+          {
+            transaction_id: 'txn_001',
+            description: 'Paiement en ligne',
+            amount: 125.99,
+            currency: 'MRU',
+            status: 'completed',
+            created_at: '2023-12-15T10:30:00Z',
+            sender_wallet_provider_name: 'Bankily'
+          },
+          {
+            transaction_id: 'txn_002',
+            description: 'Abonnement mensuel',
+            amount: 29.99,
+            currency: 'MRU',
+            status: 'pending',
+            created_at: '2023-12-14T14:45:00Z',
+            sender_wallet_provider_name: 'PayPal'
+          }
+        ]
+      };
+    } else {
+      return {
+        total_received: 8500.25,
+        total_spent: 3200.75,
+        completed_transactions: 45,
+        pending_transactions: 3,
+        recent_transactions: [
+          {
+            transaction_id: 'txn_001',
+            description: 'Achat en ligne',
+            amount: -125.99,
+            currency: 'MRU',
+            status: 'completed',
+            created_at: '2023-12-15T10:30:00Z',
+            sender_wallet_provider_name: 'Bankily'
+          },
+          {
+            transaction_id: 'txn_002',
+            description: 'Reçu de paiement',
+            amount: 200.00,
+            currency: 'MRU',
+            status: 'completed',
+            created_at: '2023-12-14T14:45:00Z',
+            sender_wallet_provider_name: 'Sedad'
+          }
+        ]
+      };
+    }
+  };
+
+  const handleServiceClick = (serviceName) => {
+    setServiceMessage(`Le service "${serviceName}" sera bientôt disponible !`);
+    setShowServiceMessage(true);
+    
+    // Auto hide after 3 seconds
+    setTimeout(() => {
+      setShowServiceMessage(false);
+    }, 3000);
   };
 
   if (!isAuthenticated) {
@@ -194,6 +262,25 @@ const HomeScreen = () => {
     >
       {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
 
+      {/* Service Availability Message */}
+      <AnimatePresence>
+        {showServiceMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+            className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50"
+          >
+            <div className="bg-blue-600 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span className="font-medium">{serviceMessage}</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Main Content */}
       <main className="mx-auto px-4 sm:px-6 lg:px-30 py-6">
         {/* Welcome Banner */}
@@ -238,12 +325,14 @@ const HomeScreen = () => {
                 <>
                   <motion.button 
                     whileHover={{ scale: 1.05 }}
+                    onClick={() => handleServiceClick("Envoyer de l'argent")}
                     className="bg-white text-blue-600 px-4 py-2 rounded-md font-medium hover:bg-blue-50"
                   >
                     Envoyer de l'argent
                   </motion.button>
                   <motion.button 
                     whileHover={{ scale: 1.05 }}
+                    onClick={() => handleServiceClick("Demander un paiement")}
                     className="bg-blue-700 text-white px-4 py-2 rounded-md font-medium hover:bg-blue-800"
                   >
                     Demander un paiement
@@ -259,7 +348,7 @@ const HomeScreen = () => {
           variants={staggerContainer}
           initial="hidden"
           animate="show"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6"
         >
           {[
             {
@@ -308,22 +397,22 @@ const HomeScreen = () => {
               bgColor: "bg-yellow-100",
               changeColor: "text-gray-500"
             },
-            {
-              title: "Portefeuilles Actifs",
-              value: userType === 'merchant' 
-                ? `${dashboardData?.active_wallets_count || 0} intégrés`
-                : '3 connectés',
-              change: userType === 'merchant' 
-                ? 'Bankily, PayPal, Stripe, Sedad, MTN' 
-                : 'Bankily, PayPal, Sedad',
-              icon: (
-                <svg className="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-              ),
-              bgColor: "bg-purple-100",
-              changeColor: "text-gray-500"
-            }
+            // {
+            //   title: "Portefeuilles Actifs",
+            //   value: userType === 'merchant' 
+            //     ? `${dashboardData?.active_wallets_count || 0} intégrés`
+            //     : '3 connectés',
+            //   change: userType === 'merchant' 
+            //     ? 'Bankily, PayPal, Stripe, Sedad, MTN' 
+            //     : 'Bankily, PayPal, Sedad',
+            //   icon: (
+            //     <svg className="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            //       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+            //     </svg>
+            //   ),
+            //   bgColor: "bg-purple-100",
+            //   changeColor: "text-gray-500"
+            // }
           ].map((stat, index) => (
             <motion.div
               key={index}
@@ -563,6 +652,7 @@ const HomeScreen = () => {
               <motion.div variants={fadeIn('right', 'spring', 0.1, 0.75)}>
                 <motion.button 
                   whileHover={{ scale: 1.05 }}
+                  onClick={() => handleServiceClick("Envoyer de l'argent")}
                   className="bg-white rounded-lg shadow p-4 flex flex-col items-center hover:bg-gray-50 transition-colors w-full"
                 >
                   <div className="bg-blue-100 p-3 rounded-full mb-2">
@@ -576,6 +666,7 @@ const HomeScreen = () => {
               <motion.div variants={fadeIn('right', 'spring', 0.2, 0.75)}>
                 <motion.button 
                   whileHover={{ scale: 1.05 }}
+                  onClick={() => handleServiceClick("Demander un paiement")}
                   className="bg-white rounded-lg shadow p-4 flex flex-col items-center hover:bg-gray-50 transition-colors w-full"
                 >
                   <div className="bg-green-100 p-3 rounded-full mb-2">
@@ -590,8 +681,10 @@ const HomeScreen = () => {
           )}
           
           <motion.div variants={fadeIn('right', 'spring', 0.3, 0.75)}>
+          
             <Link
-              to="/wallets"
+                  onClick={() => handleServiceClick("My wallets")}
+              // to="/wallets"
               className="bg-white rounded-lg shadow p-4 flex flex-col items-center hover:bg-gray-50 transition-colors"
             >
               <motion.div 

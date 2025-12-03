@@ -48,13 +48,18 @@ const MerchantWallets = () => {
       setWallets(Array.isArray(walletsData) ? walletsData : []);
       setProviders(Array.isArray(providersData) ? providersData : []);
     } catch (error) {
-      notifications.apiError(error, 'Failed to load wallets and providers');
-      console.error('Error fetching data:', error);
+      notifications.apiError(error, 'Échec du chargement des portefeuilles et fournisseurs');
+      console.error('Erreur lors du chargement des données:', error);
       setWallets([]);
       setProviders([]);
     } finally {
       setLoading(false);
     }
+  };
+
+  const getProviderImage = (provider) => {
+    // Utiliser image_url si disponible, sinon fallback sur logo_url
+    return provider.image_url || provider.logo_url || null;
   };
 
   const handleSubmit = async (e) => {
@@ -68,16 +73,16 @@ const MerchantWallets = () => {
   };
 
   const handleWalletUpdate = async () => {
-    // Use promise-based notification for seamless UX
+    // Utiliser la notification basée sur les promesses pour une UX transparente
     const updatePromise = paymentService.updateMerchantWallet(editingWallet.id, formData);
     
     try {
       await notifications.promise(
         updatePromise,
         {
-          loading: 'Updating wallet...',
-          success: 'Wallet updated successfully! ✅',
-          error: 'Failed to update wallet'
+          loading: 'Mise à jour du portefeuille...',
+          success: 'Portefeuille mis à jour avec succès ! ✅',
+          error: 'Échec de la mise à jour du portefeuille'
         }
       );
       
@@ -86,8 +91,8 @@ const MerchantWallets = () => {
       resetForm();
       fetchData();
     } catch (error) {
-      // Error is already handled by the promise notification
-      console.error('Update failed:', error);
+      // L'erreur est déjà gérée par la notification de promesse
+      console.error('Échec de la mise à jour:', error);
     }
   };
 
@@ -97,62 +102,62 @@ const MerchantWallets = () => {
     setProgress(0);
 
     try {
-      setLoadingMessage('Connecting to bank API...');
+      setLoadingMessage('Connexion à l\'API bancaire...');
       setProgress(20);
       
-      // Show progress notification
-      const progressToast = notifications.loading('Connecting to payment provider...');
+      // Afficher la notification de progression
+      const progressToast = notifications.loading('Connexion au fournisseur de paiement...');
       
       await new Promise(resolve => setTimeout(resolve, 1000));
-      setLoadingMessage('Verifying account details...');
+      setLoadingMessage('Vérification des détails du compte...');
       setProgress(40);
       
-      // Update progress notification
+      // Mettre à jour la notification de progression
       notifications.dismiss(progressToast);
-      const verifyToast = notifications.loading('Verifying account details...');
+      const verifyToast = notifications.loading('Vérification des détails du compte...');
       
       await new Promise(resolve => setTimeout(resolve, 1500));
-      setLoadingMessage('Checking account status...');
+      setLoadingMessage('Vérification du statut du compte...');
       setProgress(60);
       
       notifications.dismiss(verifyToast);
-      const checkToast = notifications.loading('Checking account status...');
+      const checkToast = notifications.loading('Vérification du statut du compte...');
       
       await new Promise(resolve => setTimeout(resolve, 1000));
-      setLoadingMessage('Preparing verification...');
+      setLoadingMessage('Préparation de la vérification...');
       setProgress(80);
       
       notifications.dismiss(checkToast);
-      const prepToast = notifications.loading('Preparing verification...');
+      const prepToast = notifications.loading('Préparation de la vérification...');
       
       const response = await paymentService.initiateWalletVerification(formData);
       
       notifications.dismiss(prepToast);
       setProgress(100);
-      setLoadingMessage('Verification successful!');
+      setLoadingMessage('Vérification réussie !');
       
       await new Promise(resolve => setTimeout(resolve, 500));
       
       setVerificationData(response.data);
       setVerificationStep('sending-otp');
-      setLoadingMessage('Sending verification code...');
+      setLoadingMessage('Envoi du code de vérification...');
       setProgress(0);
       
-      // Show OTP sending notification
-      const otpToast = notifications.loading('Sending verification code to your phone...');
+      // Afficher la notification d'envoi OTP
+      const otpToast = notifications.loading('Envoi du code de vérification sur votre téléphone...');
       
       await new Promise(resolve => setTimeout(resolve, 2000));
       
       notifications.dismiss(otpToast);
       setVerificationStep('otp');
       
-      // Show success notification for OTP sent
-      notifications.success(`Verification code sent to ${response.data.masked_phone} 📱`, {
+      // Afficher la notification de succès pour l'OTP envoyé
+      notifications.success(`Code de vérification envoyé à ${response.data.masked_phone} 📱`, {
         duration: 5000,
       });
       
     } catch (error) {
-      notifications.apiError(error, 'Failed to initiate wallet verification');
+      notifications.apiError(error, 'Échec de la vérification du portefeuille');
       setVerificationStep('form');
     } finally {
       setLoading(false);
@@ -168,11 +173,11 @@ const MerchantWallets = () => {
     setProgress(0);
 
     try {
-      setLoadingMessage('Verifying OTP code...');
+      setLoadingMessage('Vérification du code OTP...');
       setProgress(30);
       
       await new Promise(resolve => setTimeout(resolve, 1000));
-      setLoadingMessage('Creating wallet account...');
+      setLoadingMessage('Création du compte portefeuille...');
       setProgress(60);
       
       const response = await paymentService.confirmWalletVerification({
@@ -181,17 +186,17 @@ const MerchantWallets = () => {
       });
 
       setProgress(90);
-      setLoadingMessage('Finalizing setup...');
+      setLoadingMessage('Finalisation de la configuration...');
       
       await new Promise(resolve => setTimeout(resolve, 800));
       setProgress(100);
-      setLoadingMessage('Wallet created successfully!');
+      setLoadingMessage('Portefeuille créé avec succès !');
 
-      // Get provider name for success message
+      // Obtenir le nom du fournisseur pour le message de succès
       const provider = providers.find(p => p.id === formData.provider_id);
-      const providerName = provider?.display_name || 'Wallet';
+      const providerName = provider?.display_name || 'Portefeuille';
       
-      // Show custom wallet success notification
+      // Afficher la notification de succès personnalisée pour le portefeuille
       notifications.walletSuccess(providerName);
       
       setVerificationStep('success');
@@ -203,7 +208,7 @@ const MerchantWallets = () => {
       }, 2000);
 
     } catch (error) {
-      notifications.apiError(error, 'Failed to verify wallet. Please check your OTP code.');
+      notifications.apiError(error, 'Échec de la vérification du portefeuille. Veuillez vérifier votre code OTP.');
       setVerificationStep('otp');
     } finally {
       setLoading(false);
@@ -223,33 +228,33 @@ const MerchantWallets = () => {
     });
     setShowForm(true);
     
-    // Show info notification
-    notifications.info(`Editing ${wallet.wallet_name} settings`, {
+    // Afficher la notification d'information
+    notifications.info(`Modification des paramètres de ${wallet.wallet_name}`, {
       duration: 3000,
     });
   };
 
   const handleDelete = async (wallet) => {
-    // Use custom notification with action button for confirmation
+    // Utiliser une notification personnalisée avec bouton d'action pour confirmation
     notifications.custom(
-      `Are you sure you want to delete "${wallet.wallet_name}"?`,
-      'Delete',
+      `Êtes-vous sûr de vouloir supprimer "${wallet.wallet_name}" ?`,
+      'Supprimer',
       async () => {
         try {
-          // Use promise notification for the delete operation
+          // Utiliser la notification de promesse pour l'opération de suppression
           await notifications.promise(
             paymentService.deleteMerchantWallet(wallet.id),
             {
-              loading: 'Deleting wallet...',
-              success: `${wallet.wallet_name} deleted successfully 🗑️`,
-              error: 'Failed to delete wallet'
+              loading: 'Suppression du portefeuille...',
+              success: `${wallet.wallet_name} supprimé avec succès 🗑️`,
+              error: 'Échec de la suppression du portefeuille'
             }
           );
           
           fetchData();
         } catch (error) {
-          // Error already handled by promise notification
-          console.error('Delete failed:', error);
+          // Erreur déjà gérée par la notification de promesse
+          console.error('Échec de la suppression:', error);
         }
       },
       {
@@ -259,23 +264,23 @@ const MerchantWallets = () => {
   };
 
   const handleToggleActive = async (key) => {
-    const action = key.is_active ? 'deactivate' : 'activate';
-    const actionText = key.is_active ? 'deactivated' : 'activated';
+    const action = key.is_active ? 'désactiver' : 'activer';
+    const actionText = key.is_active ? 'désactivé' : 'activé';
     
     try {
       await notifications.promise(
         paymentService.updateAPIKey(key.id, { is_active: !key.is_active }),
         {
-          loading: `${action.charAt(0).toUpperCase() + action.slice(1)}ing wallet...`,
-          success: `Wallet ${actionText} successfully! ${key.is_active ? '⏸️' : '▶️'}`,
-          error: `Failed to ${action} wallet`
+          loading: `${action.charAt(0).toUpperCase() + action.slice(1)} le portefeuille...`,
+          success: `Portefeuille ${actionText} avec succès ! ${key.is_active ? '⏸️' : '▶️'}`,
+          error: `Échec de ${action} le portefeuille`
         }
       );
       
       fetchData();
     } catch (error) {
-      // Error already handled by promise notification
-      console.error('Toggle failed:', error);
+      // Erreur déjà gérée par la notification de promesse
+      console.error('Échec de la bascule:', error);
     }
   };
 
@@ -303,8 +308,8 @@ const MerchantWallets = () => {
     setEditingWallet(null);
     resetVerificationForm();
     
-    // Show friendly cancellation message
-    notifications.info('Operation cancelled 👋');
+    // Afficher un message d'annulation amical
+    notifications.info('Opération annulée 👋');
   };
 
   const renderVerificationForm = () => {
@@ -314,34 +319,81 @@ const MerchantWallets = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Wallet Provider
+                Fournisseur de Portefeuille
               </label>
-              <select
-                value={formData.provider_id}
-                onChange={(e) => setFormData(prev => ({ ...prev, provider_id: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                required
-                disabled={loading}
-              >
-                <option value="">Select a provider</option>
-                {providers.map(provider => (
-                  <option key={provider.id} value={provider.id}>
-                    {provider.display_name}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={formData.provider_id}
+                  onChange={(e) => setFormData(prev => ({ ...prev, provider_id: e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 appearance-none bg-white"
+                  required
+                  disabled={loading}
+                >
+                  <option value="">Sélectionner un fournisseur</option>
+                  {providers.map(provider => (
+                    <option key={provider.id} value={provider.id}>
+                      {provider.display_name}
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+              
+              {/* Aperçu du Fournisseur */}
+              {formData.provider_id && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-2 p-3 bg-gray-50 rounded-lg border border-gray-200"
+                >
+                  <div className="flex items-center space-x-3">
+                    {(() => {
+                      const selectedProvider = providers.find(p => p.id === parseInt(formData.provider_id));
+                      if (!selectedProvider) return null;
+                      
+                      const providerImage = getProviderImage(selectedProvider);
+                      return (
+                        <>
+                          {providerImage && (
+                            <img 
+                              src={providerImage} 
+                              alt={selectedProvider.display_name}
+                              className="h-8 w-8 rounded-full object-contain border border-gray-300 bg-white"
+                              onError={(e) => {
+                                e.target.style.display = 'none';
+                              }}
+                            />
+                          )}
+                          <div>
+                            <p className="text-sm font-medium text-gray-900">
+                              {selectedProvider.display_name}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              {selectedProvider.supports_otp ? 'Vérification OTP' : 'Configuration Directe'}
+                            </p>
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </motion.div>
+              )}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Wallet ID/Phone
+                ID/Téléphone du Portefeuille
               </label>
               <input
                 type="text"
                 value={formData.wallet_id}
                 onChange={(e) => setFormData(prev => ({ ...prev, wallet_id: e.target.value }))}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Enter wallet ID or phone number"
+                placeholder="Entrez l'ID ou le numéro de téléphone du portefeuille"
                 disabled={loading}
                 required
               />
@@ -349,14 +401,14 @@ const MerchantWallets = () => {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Wallet Name
+                Nom du Portefeuille
               </label>
               <input
                 type="text"
                 value={formData.wallet_name}
                 onChange={(e) => setFormData(prev => ({ ...prev, wallet_name: e.target.value }))}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Custom name for this wallet"
+                placeholder="Nom personnalisé pour ce portefeuille"
                 disabled={loading}
                 required
               />
@@ -371,7 +423,7 @@ const MerchantWallets = () => {
                   className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                   disabled={loading}
                 />
-                <span className="ml-2 text-sm text-gray-700">Active</span>
+                <span className="ml-2 text-sm text-gray-700">Actif</span>
               </label>
               
               <label className="flex items-center">
@@ -382,12 +434,72 @@ const MerchantWallets = () => {
                   className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                   disabled={loading}
                 />
-                <span className="ml-2 text-sm text-gray-700">Primary Wallet</span>
+                <span className="ml-2 text-sm text-gray-700">Portefeuille Principal</span>
               </label>
             </div>
           </div>
 
-          <div className="flex justify-end space-x-3">
+          {/* Grille des Fournisseurs Disponibles */}
+          <div className="mt-4">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Fournisseurs Disponibles
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+              {providers.map((provider) => (
+                <motion.button
+                  key={provider.id}
+                  type="button"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setFormData(prev => ({ ...prev, provider_id: provider.id.toString() }))}
+                  className={`p-3 border rounded-lg text-center transition-all duration-200 ${
+                    formData.provider_id === provider.id.toString()
+                      ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-200'
+                      : 'border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-25'
+                  }`}
+                >
+                  {getProviderImage(provider) ? (
+                    <img 
+                      src={getProviderImage(provider)} 
+                      alt={provider.display_name}
+                      className="h-10 w-10 mx-auto mb-2 object-contain rounded-lg"
+                      onError={(e) => {
+                        // Fallback au nom d'affichage si l'image ne se charge pas
+                        e.target.style.display = 'none';
+                        e.target.nextSibling.style.display = 'block';
+                      }}
+                    />
+                  ) : null}
+                  <div 
+                    className={`text-xs font-medium text-gray-700 truncate ${
+                      getProviderImage(provider) ? '' : 'hidden'
+                    }`}
+                    style={{ display: getProviderImage(provider) ? 'none' : 'block' }}
+                  >
+                    {provider.display_name}
+                  </div>
+                  {getProviderImage(provider) && (
+                    <div className="text-xs text-gray-600 truncate">
+                      {provider.display_name}
+                    </div>
+                  )}
+                  {formData.provider_id === provider.id.toString() && (
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="mt-1"
+                    >
+                      <svg className="h-4 w-4 text-blue-600 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </motion.div>
+                  )}
+                </motion.button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-end space-x-3 pt-4">
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -396,16 +508,16 @@ const MerchantWallets = () => {
               className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
               disabled={loading}
             >
-              Cancel
+              Annuler
             </motion.button>
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               type="submit"
-              disabled={loading}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+              disabled={loading || !formData.provider_id}
+              className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Starting Verification...' : 'Verify & Add Wallet'}
+              {loading ? 'Début de la Vérification...' : 'Vérifier & Ajouter le Portefeuille'}
             </motion.button>
           </div>
         </form>
@@ -429,7 +541,7 @@ const MerchantWallets = () => {
               <div className="absolute inset-0 border-4 border-blue-600 rounded-full border-t-transparent"></div>
             </motion.div>
             <h3 className="text-lg font-medium text-gray-900 mb-2">
-              {verificationStep === 'verifying' ? 'Verifying Your Wallet' : 'Sending Verification Code'}
+              {verificationStep === 'verifying' ? 'Vérification de Votre Portefeuille' : 'Envoi du Code de Vérification'}
             </h3>
             <p className="text-sm text-gray-600 mb-4">
               {loadingMessage}
@@ -444,7 +556,7 @@ const MerchantWallets = () => {
             </div>
             
             <p className="text-xs text-gray-500">
-              This may take a few moments...
+              Cela peut prendre quelques instants...
             </p>
           </div>
         </motion.div>
@@ -468,7 +580,7 @@ const MerchantWallets = () => {
               <div className="absolute inset-0 border-4 border-green-600 rounded-full border-t-transparent"></div>
             </motion.div>
             <h3 className="text-lg font-medium text-gray-900 mb-2">
-              Confirming Verification
+              Confirmation de la Vérification
             </h3>
             <p className="text-sm text-gray-600 mb-4">
               {loadingMessage}
@@ -483,7 +595,7 @@ const MerchantWallets = () => {
             </div>
             
             <p className="text-xs text-gray-500">
-              Creating your wallet account...
+              Création de votre compte portefeuille...
             </p>
           </div>
         </motion.div>
@@ -507,16 +619,16 @@ const MerchantWallets = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
             </motion.div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Verify Your Wallet</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Vérifiez Votre Portefeuille</h3>
             <p className="text-sm text-gray-600 mb-4">
-              We've sent a 6-digit verification code to {verificationData?.masked_phone}
+              Nous avons envoyé un code de vérification à 6 chiffres à {verificationData?.masked_phone}
             </p>
           </div>
 
           <form onSubmit={handleOTPSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Verification Code
+                Code de Vérification
               </label>
               <motion.input
                 initial={{ scale: 0.9 }}
@@ -539,7 +651,7 @@ const MerchantWallets = () => {
                 onClick={handleCancel}
                 className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
-                Cancel
+                Annuler
               </motion.button>
               <motion.button
                 whileHover={{ scale: 1.05 }}
@@ -548,7 +660,7 @@ const MerchantWallets = () => {
                 disabled={loading || otpCode.length !== 6}
                 className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
               >
-                {loading ? 'Verifying...' : 'Verify Wallet'}
+                {loading ? 'Vérification...' : 'Vérifier le Portefeuille'}
               </motion.button>
             </div>
           </form>
@@ -572,9 +684,9 @@ const MerchantWallets = () => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </motion.div>
-          <h3 className="text-lg font-medium text-green-900 mb-2">Wallet Verified Successfully!</h3>
+          <h3 className="text-lg font-medium text-green-900 mb-2">Portefeuille Vérifié avec Succès !</h3>
           <p className="text-sm text-gray-600 mb-4">
-            Your {verificationData?.provider} wallet has been verified and added to your account.
+            Votre portefeuille {verificationData?.provider} a été vérifié et ajouté à votre compte.
           </p>
           <motion.div
             initial={{ y: 20, opacity: 0 }}
@@ -583,7 +695,7 @@ const MerchantWallets = () => {
             className="bg-green-50 border border-green-200 rounded-lg p-4"
           >
             <p className="text-sm text-green-800">
-              You can now use this wallet to receive payments from your customers.
+              Vous pouvez maintenant utiliser ce portefeuille pour recevoir des paiements de vos clients.
             </p>
           </motion.div>
         </motion.div>
@@ -617,7 +729,7 @@ const MerchantWallets = () => {
       className="min-h-screen bg-gray-50"
     >
       <div className="lg:px-30 py-6">
-        {/* Header */}
+        {/* En-tête */}
         <motion.div
           initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -627,10 +739,10 @@ const MerchantWallets = () => {
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="mb-4 md:mb-0">
               <motion.h1 variants={textVariant(0.1)} className="text-2xl font-bold text-white">
-                Wallet Management
+                Gestion des Portefeuilles
               </motion.h1>
               <motion.p variants={textVariant(0.2)} className="mt-1 text-blue-100">
-                Manage your payment wallets for receiving customer payments
+                Gérez vos portefeuilles de paiement pour recevoir les paiements des clients
               </motion.p>
             </div>
             <motion.button
@@ -638,16 +750,16 @@ const MerchantWallets = () => {
               whileTap={{ scale: 0.95 }}
               onClick={() => {
                 setShowForm(true);
-                notifications.info('Fill out the form to add a new wallet 📝');
+                notifications.info('Remplissez le formulaire pour ajouter un nouveau portefeuille 📝');
               }}
               className="bg-white text-blue-600 px-4 py-2 rounded-md font-medium hover:bg-blue-50"
             >
-              Add New Wallet
+              Ajouter un Nouveau Portefeuille
             </motion.button>
           </div>
         </motion.div>
 
-        {/* Wallet Form */}
+        {/* Formulaire de Portefeuille */}
         {showForm && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -656,14 +768,14 @@ const MerchantWallets = () => {
             className="bg-white rounded-lg shadow p-6 mb-6"
           >
             <h2 className="text-lg font-medium text-gray-900 mb-4">
-              {editingWallet ? 'Edit Wallet' : 'Add New Wallet'}
+              {editingWallet ? 'Modifier le Portefeuille' : 'Ajouter un Nouveau Portefeuille'}
             </h2>
             
             {renderVerificationForm()}
           </motion.div>
         )}
 
-        {/* Wallets List */}
+        {/* Liste des Portefeuilles */}
         <motion.div
           variants={fadeIn('up', 'spring', 0.4, 0.75)}
           initial="hidden"
@@ -671,7 +783,7 @@ const MerchantWallets = () => {
           className="bg-white rounded-lg shadow overflow-hidden"
         >
           <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-medium text-gray-900">Your Wallets</h2>
+            <h2 className="text-lg font-medium text-gray-900">Vos Portefeuilles</h2>
           </div>
 
           {wallets.length === 0 ? (
@@ -683,18 +795,18 @@ const MerchantWallets = () => {
               <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No wallets</h3>
-              <p className="mt-1 text-sm text-gray-500">Generate your first wallet to start receiving payments</p>
+              <h3 className="mt-2 text-sm font-medium text-gray-900">Aucun portefeuille</h3>
+              <p className="mt-1 text-sm text-gray-500">Générez votre premier portefeuille pour commencer à recevoir des paiements</p>
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => {
                   setShowForm(true);
-                  notifications.info('Let\'s add your first wallet! 🚀');
+                  notifications.info('Ajoutons votre premier portefeuille ! 🚀');
                 }}
                 className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700"
               >
-                Add Your First Wallet
+                Ajouter Votre Premier Portefeuille
               </motion.button>
             </motion.div>
           ) : (
@@ -712,37 +824,57 @@ const MerchantWallets = () => {
                   className="px-6 py-4 hover:bg-gray-50"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center">
-                        <h3 className="text-sm font-medium text-gray-900">{wallet.wallet_name}</h3>
-                        {wallet.is_primary && (
-                          <motion.span 
-                            whileHover={{ scale: 1.05 }}
-                            className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
-                          >
-                            Primary
-                          </motion.span>
-                        )}
-                        {!wallet.is_active && (
-                          <motion.span 
-                            whileHover={{ scale: 1.05 }}
-                            className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800"
-                          >
-                            Inactive
-                          </motion.span>
-                        )}
-                        <motion.span 
-                          whileHover={{ scale: 1.05 }}
-                          className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800"
+                    <div className="flex items-center space-x-4 flex-1">
+                      {/* Image du Fournisseur */}
+                      {getProviderImage(wallet.provider) && (
+                        <motion.div
+                          whileHover={{ scale: 1.1 }}
+                          className="flex-shrink-0"
                         >
-                          Verified
-                        </motion.span>
-                      </div>
-                      <div className="mt-1 text-sm text-gray-500">
-                        {wallet.provider.display_name} - {wallet.wallet_id}
-                      </div>
-                      <div className="mt-1 text-xs text-gray-400">
-                        Created: {new Date(wallet.created_at).toLocaleDateString()}
+                          <img 
+                            src={getProviderImage(wallet.provider)} 
+                            alt={wallet.provider.display_name}
+                            className="h-10 w-10 rounded-full object-contain border border-gray-200 bg-white p-1"
+                            onError={(e) => {
+                              // Fallback si l'image ne se charge pas
+                              e.target.style.display = 'none';
+                            }}
+                          />
+                        </motion.div>
+                      )}
+                      
+                      <div className="flex-1">
+                        <div className="flex items-center">
+                          <h3 className="text-sm font-medium text-gray-900">{wallet.wallet_name}</h3>
+                          {wallet.is_primary && (
+                            <motion.span 
+                              whileHover={{ scale: 1.05 }}
+                              className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                            >
+                              Principal
+                            </motion.span>
+                          )}
+                          {!wallet.is_active && (
+                            <motion.span 
+                              whileHover={{ scale: 1.05 }}
+                              className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800"
+                            >
+                              Inactif
+                            </motion.span>
+                          )}
+                          <motion.span 
+                            whileHover={{ scale: 1.05 }}
+                            className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800"
+                          >
+                            Vérifié
+                          </motion.span>
+                        </div>
+                        <div className="mt-1 text-sm text-gray-500">
+                          <span className="font-medium">{wallet.provider.display_name}</span> - {wallet.wallet_id}
+                        </div>
+                        <div className="mt-1 text-xs text-gray-400">
+                          Créé le: {new Date(wallet.created_at).toLocaleDateString('fr-FR')}
+                        </div>
                       </div>
                     </div>
                     
@@ -753,7 +885,7 @@ const MerchantWallets = () => {
                         onClick={() => handleEdit(wallet)}
                         className="text-blue-600 hover:text-blue-800 text-sm font-medium"
                       >
-                        Edit
+                        Modifier
                       </motion.button>
                       <motion.button
                         whileHover={{ scale: 1.1 }}
@@ -761,7 +893,7 @@ const MerchantWallets = () => {
                         onClick={() => handleDelete(wallet)}
                         className="text-red-600 hover:text-red-800 text-sm font-medium"
                       >
-                        Delete
+                        Supprimer
                       </motion.button>
                     </div>
                   </div>
@@ -771,14 +903,63 @@ const MerchantWallets = () => {
           )}
         </motion.div>
 
-        {/* Information Section */}
+        {/* Section des Fournisseurs Disponibles */}
+        {providers.length > 0 && (
+          <motion.div
+            variants={fadeIn('up', 'spring', 0.5, 0.75)}
+            initial="hidden"
+            animate="show"
+            className="mt-6 bg-white rounded-lg shadow p-6"
+          >
+            <h2 className="text-lg font-medium text-gray-900 mb-4">Fournisseurs de Portefeuilles Disponibles</h2>
+            <motion.div 
+              variants={staggerContainer}
+              className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4"
+            >
+              {providers.map((provider, index) => (
+                <motion.div
+                  key={provider.id}
+                  variants={fadeIn('up', 'spring', index * 0.05, 0.75)}
+                  whileHover={{ y: -5, scale: 1.05 }}
+                  className="text-center p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-all duration-200"
+                >
+                  {getProviderImage(provider) ? (
+                    <img 
+                      src={getProviderImage(provider)} 
+                      alt={provider.display_name}
+                      className="h-12 w-12 mx-auto mb-2 object-contain rounded-lg"
+                      onError={(e) => {
+                        // Fallback au nom d'affichage si l'image ne se charge pas
+                        e.target.style.display = 'none';
+                        e.target.nextSibling.style.display = 'block';
+                      }}
+                    />
+                  ) : null}
+                  <div 
+                    className={`text-sm font-medium text-gray-700 ${getProviderImage(provider) ? '' : 'hidden'}`}
+                    style={{ display: getProviderImage(provider) ? 'none' : 'block' }}
+                  >
+                    {provider.display_name}
+                  </div>
+                  {getProviderImage(provider) && (
+                    <div className="text-xs text-gray-500 mt-1 truncate">
+                      {provider.display_name}
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.div>
+        )}
+
+        {/* Section d'Information */}
         <motion.div
-          variants={fadeIn('up', 'spring', 0.5, 0.75)}
+          variants={fadeIn('up', 'spring', 0.6, 0.75)}
           initial="hidden"
           animate="show"
           className="mt-6 bg-white rounded-lg shadow p-6"
         >
-          <h2 className="text-lg font-medium text-gray-900 mb-4">Wallet Verification Process</h2>
+          <h2 className="text-lg font-medium text-gray-900 mb-4">Processus de Vérification des Portefeuilles</h2>
           <motion.div 
             variants={staggerContainer}
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
@@ -786,20 +967,20 @@ const MerchantWallets = () => {
             {[
               {
                 step: 1,
-                title: "Fill Wallet Details",
-                description: "Enter your wallet provider, phone number, and custom name",
+                title: "Remplir les Détails",
+                description: "Entrez votre fournisseur, numéro de téléphone et nom personnalisé",
                 color: "blue"
               },
               {
                 step: 2,
-                title: "Bank Verification",
-                description: "We verify your account exists with the selected provider",
+                title: "Vérification Bancaire",
+                description: "Nous vérifions que votre compte existe chez le fournisseur sélectionné",
                 color: "yellow"
               },
               {
                 step: 3,
-                title: "OTP Confirmation",
-                description: "Enter the verification code sent to your phone",
+                title: "Confirmation OTP",
+                description: "Entrez le code de vérification envoyé sur votre téléphone",
                 color: "green"
               }
             ].map((item, index) => (
@@ -829,12 +1010,12 @@ const MerchantWallets = () => {
             transition={{ delay: 0.3 }}
             className="mt-6 p-4 bg-gray-50 rounded-lg"
           >
-            <h4 className="text-sm font-medium text-gray-900 mb-2">Test Scenarios:</h4>
+            <h4 className="text-sm font-medium text-gray-900 mb-2">Scénarios de Test:</h4>
             <ul className="text-xs text-gray-600 space-y-1">
-              <motion.li whileHover={{ x: 5 }}>• Use numbers ending in <code>0000</code> to simulate "account not found"</motion.li>
-              <motion.li whileHover={{ x: 5 }}>• Use numbers ending in <code>1111</code> to simulate "account suspended"</motion.li>
-              <motion.li whileHover={{ x: 5 }}>• Any other number will simulate successful verification</motion.li>
-              <motion.li whileHover={{ x: 5 }}>• Use OTP code <code>123456</code> for testing</motion.li>
+              <motion.li whileHover={{ x: 5 }}>• Utilisez les numéros se terminant par <code>0000</code> pour simuler "compte non trouvé"</motion.li>
+              <motion.li whileHover={{ x: 5 }}>• Utilisez les numéros se terminant par <code>1111</code> pour simuler "compte suspendu"</motion.li>
+              <motion.li whileHover={{ x: 5 }}>• Tout autre numéro simulera une vérification réussie</motion.li>
+              <motion.li whileHover={{ x: 5 }}>• Utilisez le code OTP <code>123456</code> pour les tests</motion.li>
             </ul>
           </motion.div>
         </motion.div>
