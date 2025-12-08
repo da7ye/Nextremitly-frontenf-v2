@@ -19,8 +19,8 @@ const Documentation = () => {
         <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg p-6 mb-6">
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="mb-4 md:mb-0">
-              <h1 className="text-2xl font-bold text-white">Nextremitly API Documentation</h1>
-              <p className="mt-1 text-blue-100">Complete guide to integrate Nextremitly payment gateway</p>
+              <h1 className="text-2xl font-bold text-white">Documentation de l’API Nextremitly</h1>
+              <p className="mt-1 text-blue-100">Guide complet pour intégrer la passerelle de paiement Nextremitly</p>
             </div>
           </div>
         </div>
@@ -52,49 +52,48 @@ const Documentation = () => {
             <div className="bg-white rounded-lg shadow p-6">
               {activeTab === 'getting-started' && (
                 <div className="prose max-w-none">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-4">Getting Started</h2>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-4">Pour commencer</h2>
                   
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Overview</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Vue d’ensemble</h3>
                   <p className="text-gray-600 mb-4">
-                    Nextremitly is a payment gateway that allows you to accept payments from multiple 
-                    wallet providers in Mauritania including Bankily, Sedad, Bimbank, PayPal, and more.
+                    Nextremitly, la passerelle de paiement qui centralise vos encaissements depuis Bankily, Sedad, Bimbank, PayPal et bien plus encore en Mauritanie.
                   </p>
 
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Integration Flow</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Flux d’intégration</h3>
                   <ol className="list-decimal list-inside space-y-2 text-gray-600 mb-4">
-                    <li>Create a merchant account and verify your business</li>
-                    <li>Generate API keys from your dashboard</li>
-                    <li>Configure your wallet accounts</li>
-                    <li>Create payment sessions from your backend</li>
-                    <li>Redirect customers to our payment widget</li>
-                    <li>Handle webhook notifications</li>
+                    <li>Créez un compte marchand et vérifiez votre entreprise</li>
+                    <li>Générez vos clés API depuis votre tableau de bord</li>
+                    <li>Configurez vos comptes de portefeuille</li>
+                    <li>Créez des sessions de paiement depuis votre backend</li>
+                    <li>Redirigez les clients vers notre widget de paiement</li>
+                    <li>Gérer les notifications webhook</li>
                   </ol>
 
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Base URL</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">URL de base</h3>
                   <div className="bg-gray-100 rounded p-3 mb-4">
                     <code className="text-sm">https://api.nextremitly.com</code>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Supported Currencies</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Devises prises en charge</h3>
                   <ul className="list-disc list-inside space-y-1 text-gray-600 mb-6">
                     <li>MRU - Mauritanian Ouguiya (primary)</li>
                     <li>USD - US Dollar</li>
                     <li>EUR - Euro</li>
                   </ul>
                   
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">API Key Types</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Types de clés API</h3>
                   <div className="space-y-3 mb-4">
                     <div className="border border-yellow-200 bg-yellow-50 rounded p-3">
-                      <h4 className="font-medium text-yellow-800">Test Keys</h4>
-                      <p className="text-sm text-yellow-700">Use for development and testing. Start with <code>nxt_test_</code></p>
+                      <h4 className="font-medium text-yellow-800">Clés de test</h4>
+                      <p className="text-sm text-yellow-700">À utiliser pour le développement et les tests. Commencez par<code>nxt_test_</code></p>
                     </div>
                     <div className="border border-green-200 bg-green-50 rounded p-3">
                       <h4 className="font-medium text-green-800">Live Keys</h4>
-                      <p className="text-sm text-green-700">Use for production transactions. Start with <code>nxt_live_</code></p>
+                      <p className="text-sm text-green-700">À utiliser pour les transactions en production. Commencez par <code>nxt_live_</code></p>
                     </div>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Error Handling</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Gestion des erreurs</h3>
                   <div className="bg-gray-50 rounded-lg p-4">
                     <pre className="text-sm overflow-x-auto">
 {`HTTP/1.1 401 Unauthorized
@@ -109,34 +108,34 @@ const Documentation = () => {
 
               {activeTab === 'authentication' && (
                 <div className="prose max-w-none">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-4">Authentication</h2>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-4">Authentification</h2>
                   
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">API Keys</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Clés API</h3>
                   <p className="text-gray-600 mb-4">
-                    All API requests must be authenticated using your API key in the Authorization header.
+                    Toutes les requêtes API doivent être authentifiées en utilisant votre clé API dans l’en-tête Authorization.
                   </p>
 
                   <div className="bg-gray-50 rounded-lg p-4 mb-4">
-                    <h4 className="font-medium text-gray-800 mb-2">Request Headers</h4>
+                    <h4 className="font-medium text-gray-800 mb-2">En-têtes de requête</h4>
                     <pre className="text-sm overflow-x-auto">
 {`Authorization: Bearer YOUR_API_KEY
 Content-Type: application/json`}
                     </pre>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">API Key Types</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Types de clés API</h3>
                   <div className="space-y-3 mb-4">
                     <div className="border border-yellow-200 bg-yellow-50 rounded p-3">
-                      <h4 className="font-medium text-yellow-800">Test Keys</h4>
-                      <p className="text-sm text-yellow-700">Use for development and testing. Start with <code>nxt_test_</code></p>
+                      <h4 className="font-medium text-yellow-800">Clés de test</h4>
+                      <p className="text-sm text-yellow-700">À utiliser pour le développement et les tests. Commencez par <code>nxt_test_</code></p>
                     </div>
                     <div className="border border-green-200 bg-green-50 rounded p-3">
-                      <h4 className="font-medium text-green-800">Live Keys</h4>
-                      <p className="text-sm text-green-700">Use for production transactions. Start with <code>nxt_live_</code></p>
+                      <h4 className="font-medium text-green-800">Clés de production</h4>
+                      <p className="text-sm text-green-700">À utiliser pour les transactions en production. Commencez par <code>nxt_live_</code></p>
                     </div>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Error Handling</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Gestion des erreurs</h3>
                   <div className="bg-gray-50 rounded-lg p-4 mb-4">
                     <pre className="text-sm overflow-x-auto">
 {`HTTP/1.1 401 Unauthorized
@@ -147,25 +146,25 @@ Content-Type: application/json`}
                     </pre>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Rate Limiting</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Limitation du débit</h3>
                   <p className="text-gray-600 mb-4">
-                    API requests are rate limited to prevent abuse:
+                    Les requêtes API sont limitées en nombre afin de prévenir les abus:
                   </p>
                   <ul className="list-disc list-inside space-y-1 text-gray-600">
-                    <li>Test keys: 100 requests per minute</li>
-                    <li>Live keys: 1000 requests per minute</li>
-                    <li>Payment creation: 50 requests per minute</li>
+                    <li>Test keys: 100 requêtes par minute</li>
+                    <li>Live keys: 1000 100 requêtes par minute</li>
+                    <li>Payment creation: 50 requêtes par minute</li>
                   </ul>
                 </div>
               )}
 
               {activeTab === 'payment-sessions' && (
                 <div className="prose max-w-none">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-4">Payment Sessions</h2>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-4">Sessions de paiement</h2>
                   
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Create Payment Session</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Créer une session de paiement</h3>
                   <p className="text-gray-600 mb-4">
-                    Create a new payment session when a customer proceeds to checkout.
+                    Créez une nouvelle session de paiement lorsqu’un client passe à la caisse.
                   </p>
 
                   <div className="bg-gray-50 rounded-lg p-4 mb-4">
@@ -188,7 +187,7 @@ Content-Type: application/json`}
                     </pre>
                   </div>
 
-                  <h4 className="font-medium text-gray-800 mb-2">Response</h4>
+                  <h4 className="font-medium text-gray-800 mb-2">Réponse</h4>
                   <div className="bg-gray-50 rounded-lg p-4 mb-4">
                     <pre className="text-sm overflow-x-auto">
 {`{
@@ -202,27 +201,27 @@ Content-Type: application/json`}
                     </pre>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Session Status</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Statut de la session</h3>
                   <div className="space-y-2">
                     <div className="flex items-center">
-                      <span className="w-20 text-sm font-mono bg-gray-100 px-2 py-1 rounded">pending</span>
-                      <span className="ml-3 text-gray-600">Session created, waiting for customer</span>
+                      <span className="w-20 text-sm font-mono bg-gray-100 px-2 py-1 rounded">En attente</span>
+                      <span className="ml-3 text-gray-600">Session créée, en attente du client</span>
                     </div>
                     <div className="flex items-center">
-                      <span className="w-20 text-sm font-mono bg-blue-100 px-2 py-1 rounded">authenticated</span>
-                      <span className="ml-3 text-gray-600">Customer logged in</span>
+                      <span className="w-20 text-sm font-mono bg-blue-100 px-2 py-1 rounded">Authentifié</span>
+                      <span className="ml-3 text-gray-600">Client connecté</span>
                     </div>
                     <div className="flex items-center">
-                      <span className="w-20 text-sm font-mono bg-yellow-100 px-2 py-1 rounded">processing</span>
-                      <span className="ml-3 text-gray-600">Payment being processed</span>
+                      <span className="w-20 text-sm font-mono bg-yellow-100 px-2 py-1 rounded">En cours de traitement</span>
+                      <span className="ml-3 text-gray-600">Paiement en cours de traitement</span>
                     </div>
                     <div className="flex items-center">
-                      <span className="w-20 text-sm font-mono bg-green-100 px-2 py-1 rounded">completed</span>
-                      <span className="ml-3 text-gray-600">Payment successful</span>
+                      <span className="w-20 text-sm font-mono bg-green-100 px-2 py-1 rounded">Terminé</span>
+                      <span className="ml-3 text-gray-600">Paiement réussi</span>
                     </div>
                     <div className="flex items-center">
-                      <span className="w-20 text-sm font-mono bg-red-100 px-2 py-1 rounded">failed</span>
-                      <span className="ml-3 text-gray-600">Payment failed</span>
+                      <span className="w-20 text-sm font-mono bg-red-100 px-2 py-1 rounded">Échoué</span>
+                      <span className="ml-3 text-gray-600">Paiement échoué</span>
                     </div>
                   </div>
                 </div>
@@ -232,14 +231,16 @@ Content-Type: application/json`}
                 <div className="prose max-w-none">
                   <h2 className="text-2xl font-bold text-gray-900 mb-4">Webhooks</h2>
                   
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Overview</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Vue d’ensemble
+
+                  </h3>
                   <p className="text-gray-600 mb-4">
-                    Webhooks notify your server about payment status changes in real-time.
+                    Les webhooks notifient votre serveur des changements de statut de paiement en temps réel
                   </p>
 
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Webhook Events</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Événements Webhook</h3>
                   <div className="bg-gray-50 rounded-lg p-4 mb-4">
-                    <h4 className="font-medium text-gray-800 mb-2">Payment Completed</h4>
+                    <h4 className="font-medium text-gray-800 mb-2">Paiement terminé</h4>
                     <pre className="text-sm overflow-x-auto">
 {`POST https://yoursite.com/webhook
 Content-Type: application/json
@@ -260,19 +261,19 @@ Content-Type: application/json
                     </pre>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Webhook Security</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Sécurité des webhooks</h3>
                   <div className="space-y-3">
                     <div className="border border-blue-200 bg-blue-50 rounded p-3">
-                      <h4 className="font-medium text-blue-800">Verification</h4>
-                      <p className="text-sm text-blue-700">Always verify webhook signatures to ensure authenticity</p>
+                      <h4 className="font-medium text-blue-800">Vérification</h4>
+                      <p className="text-sm text-blue-700">Vérifiez toujours les signatures des webhooks pour garantir leur authenticité</p>
                     </div>
                     <div className="border border-yellow-200 bg-yellow-50 rounded p-3">
-                      <h4 className="font-medium text-yellow-800">Idempotency</h4>
-                      <p className="text-sm text-yellow-700">Handle duplicate webhook calls gracefully</p>
+                      <h4 className="font-medium text-yellow-800">Idempotence</h4>
+                      <p className="text-sm text-yellow-700">Traitez les appels webhook en double de manière appropriée</p>
                     </div>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2 mt-4">Webhook Handler Example</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2 mt-4">Exemple de gestionnaire de webhook</h3>
                   <div className="bg-gray-50 rounded-lg p-4">
                     <pre className="text-sm overflow-x-auto">
 {`// Express.js webhook handler
@@ -304,7 +305,7 @@ app.post('/webhook', express.json(), (req, res) => {
 
               {activeTab === 'examples' && (
                 <div className="prose max-w-none">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-4">Code Examples</h2>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-4">Exemples de code</h2>
                   
                   <h3 className="text-lg font-semibold text-gray-800 mb-2">Node.js/Express</h3>
                   <div className="bg-gray-50 rounded-lg p-4 mb-6">

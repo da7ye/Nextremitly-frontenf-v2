@@ -33,39 +33,39 @@ const Register = () => {
     // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      notifications.warning('Please enter a valid email address 📧');
+      notifications.warning('Veuillez saisir une adresse e-mail valide 📧');
       return false;
     }
 
     // Password validation
     if (password.length < 8) {
-      notifications.warning('Password must be at least 8 characters long 🔒');
+      notifications.warning('Le mot de passe doit contenir au moins 8 caractères 🔒');
       return false;
     }
 
     if (password !== confirmPassword) {
-      notifications.error("Passwords don't match 🔐");
+      notifications.error("Les mots de passe ne correspondent pas 🔐");
       return false;
     }
 
     // Phone validation (basic)
     if (phone && phone.length < 8) {
-      notifications.warning('Please enter a valid phone number 📱');
+      notifications.warning('Veuillez saisir un numéro de téléphone valide 📱');
       return false;
     }
 
     // Merchant specific validations
     if (userType === 'merchant') {
       if (!businessName.trim()) {
-        notifications.warning('Business name is required for merchant accounts 🏢');
+        notifications.warning('Le nom de l’entreprise est requis pour les comptes marchands 🏢');
         return false;
       }
       if (!category.trim()) {
-        notifications.warning('Business category is required 📊');
+        notifications.warning('La catégorie de l’entreprise est obligatoire 📊');
         return false;
       }
       if (!bankAccount.trim()) {
-        notifications.warning('Bank account number is required for merchant accounts 🏦');
+        notifications.warning('Le numéro de compte bancaire est requis pour les comptes marchands 🏦');
         return false;
       }
     }
@@ -105,9 +105,9 @@ const Register = () => {
         result = await notifications.promise(
           registerBuyer(buyerData),
           {
-            loading: 'Creating your personal account... 👤',
-            success: 'Personal account created successfully! Please verify your email 📧',
-            error: 'Failed to create account'
+            loading: 'Création de votre compte personne... 👤',
+            success: 'Compte personnel créé avec succès ! Veuillez vérifier votre e-mail 📧',
+            error: 'Échec de la création du compte'
           }
         );
       } else {
@@ -123,16 +123,16 @@ const Register = () => {
         result = await notifications.promise(
           registerMerchant(merchantData),
           {
-            loading: 'Setting up your business account... 🏢',
-            success: 'Business account created successfully! Please verify your email 📧',
-            error: 'Failed to create merchant account'
+            loading: 'Configuration de votre compte professionnel... 🏢',
+            success: 'Compte professionnel créé avec succès ! Veuillez vérifier votre e-mail 📧',
+            error: 'Échec de la création du compte marchand'
           }
         );
       }
       
       if (result.success) {
         // Show additional success information
-        notifications.info('Check your email for verification instructions 📬', {
+        notifications.info('Vérifiez votre e-mail pour les instructions de vérification📬', {
           duration: 6000,
         });
         
@@ -160,11 +160,11 @@ const Register = () => {
             notifications.error(Array.isArray(firstError) ? firstError[0] : firstError);
           }
         } else {
-          notifications.error(result.error || 'Registration failed');
+          notifications.error(result.error || 'Échec de l’inscription');
         }
       }
     } catch (err) {
-      notifications.apiError(err, 'An unexpected error occurred during registration');
+      notifications.apiError(err, 'Une erreur inattendue est survenue lors de l’inscription');
     } finally {
       setLoading(false);
     }
@@ -175,11 +175,11 @@ const Register = () => {
     
     // Show helpful message about account types
     if (newType === 'merchant') {
-      notifications.info('Great choice! Merchant accounts can accept payments and integrate with APIs 💼', {
+      notifications.info('Excellent choix ! Les comptes marchands peuvent accepter les paiements et s’intégrer aux API 💼', {
         duration: 4000,
       });
     } else {
-      notifications.info('Perfect! Personal accounts are great for sending and receiving payments 👤', {
+      notifications.info('Parfait ! Les comptes personnels sont idéaux pour envoyer et recevoir des paiements 👤', {
         duration: 4000,
       });
     }
@@ -249,58 +249,58 @@ const Register = () => {
   const getLeftSideContent = () => {
     if (userType === 'buyer') {
       return {
-        title: "Start managing your payments effortlessly",
-        subtitle: "Join thousands of users who trust Nextremitly for their daily transactions",
+        title: "Commencez à gérer vos paiements facilement",
+        subtitle: "Rejoignez des milliers d’utilisateurs qui font confiance à Nextremitly pour leurs transactions quotidiennes",
         features: [
           {
             icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
-            title: 'Easy Payments',
-            description: 'Send and receive money instantly with just a few clicks'
+            title: 'Paiements simplifiés',
+            description: 'Transférez et recevez de l’argent en un instant, en quelques clics'
           },
           {
             icon: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z',
-            title: 'Multiple Wallets',
-            description: 'Connect all your favorite payment methods in one place'
+            title: 'Portefeuilles multiples',
+            description: 'Connectez tous vos moyens de paiement préférés en un seul endroit'
           },
           {
             icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
-            title: 'Track Spending',
-            description: 'Get detailed insights into your transaction history'
+            title: 'Suivre les dépenses',
+            description: 'Obtenez des informations détaillées sur l’historique de vos transactions'
           }
         ],
         stats: [
-          { label: 'Happy Users', value: '50K+' },
-          { label: 'Avg. Transaction Time', value: '2 sec' },
-          { label: 'Success Rate', value: '99.8%' },
-          { label: 'Countries', value: '15+' }
+          { label: '', value: '' },
+          { label: '', value: '' },
+          { label: '', value: '' },
+          { label: '', value: '' }
         ]
       };
     } else {
       return {
-        title: "Grow your business with powerful payment solutions",
-        subtitle: "Join successful businesses using Nextremitly to scale their operations",
+        title: "Développez votre entreprise grâce à des solutions de paiement performantes",
+        subtitle: "Rejoignez les entreprises prospères qui utilisent Nextremitly pour développer leurs activités",
         features: [
           {
             icon: 'M13 10V3L4 14h7v7l9-11h-7z',
-            title: 'Fast Integration',
-            description: 'Get started in minutes with our simple API and documentation'
+            title: 'Intégration rapide',
+            description: 'Commencez en quelques minutes grâce à notre API simple et notre documentation'
           },
           {
             icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
-            title: 'Real-time Analytics',
-            description: 'Monitor your revenue and transactions with detailed reporting'
+            title: 'Analyse en temps réel',
+            description: 'Surveillez vos revenus et transactions grâce à des rapports détaillés'
           },
           {
             icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
-            title: 'Enterprise Security',
-            description: 'PCI DSS compliant with advanced fraud protection'
+            title: 'Sécurité entreprise',
+            description: 'Conforme à la norme PCI DSS avec protection avancée contre la fraude'
           }
         ],
         stats: [
-          { label: 'Active Merchants', value: '10K+' },
-          { label: 'Transaction Volume', value: '$50M+' },
-          { label: 'API Uptime', value: '99.9%' },
-          { label: 'Support Response', value: '<1hr' }
+          { label: 'Marchands actifs', value: '10K+' },
+          { label: 'Volume de transactions', value: '$50M+' },
+          { label: 'Disponibilité de l’API', value: '99.9%' },
+          { label: 'Réponse du support', value: '<1hr' }
         ]
       };
     }
@@ -513,8 +513,8 @@ const Register = () => {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5 }}
             >
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">Create your account</h2>
-              <p className="text-gray-600">Get started with Nextremitly today</p>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">Créez votre compte</h2>
+              <p className="text-gray-600">Commencez avec Nextremitly dès aujourd’hui</p>
             </motion.div>
 
             {/* User Type Selection with Enhanced Animation */}
@@ -524,7 +524,7 @@ const Register = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
             >
-              <label className="block text-sm font-medium text-gray-700 mb-3">I want to</label>
+              <label className="block text-sm font-medium text-gray-700 mb-3">Type de compte</label>
               <div className="grid grid-cols-2 gap-3">
                 <motion.button
                   type="button"
@@ -551,8 +551,8 @@ const Register = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                       </svg>
                     </motion.div>
-                    <span className="font-medium text-sm">Send & Receive</span>
-                    <span className="text-xs text-center">Personal payments</span>
+                    <span className="font-medium text-sm">Envoyer et recevoir</span>
+                    <span className="text-xs text-center">Paiements personnels</span>
                   </div>
                 </motion.button>
                 
@@ -581,8 +581,8 @@ const Register = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                       </svg>
                     </motion.div>
-                    <span className="font-medium text-sm">Accept Payments</span>
-                    <span className="text-xs text-center">Business account</span>
+                    <span className="font-medium text-sm">Accepter les paiements</span>
+                    <span className="text-xs text-center">Compte entreprise</span>
                   </div>
                 </motion.button>
               </div>
@@ -598,7 +598,7 @@ const Register = () => {
               >
                 <motion.div variants={itemVariants} whileHover={{ scale: 1.02 }}>
                   <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                    Email address *
+                    Adresse e-mail *
                   </label>
                   <motion.input
                     type="email"
@@ -616,7 +616,7 @@ const Register = () => {
 
                 <motion.div variants={itemVariants} whileHover={{ scale: 1.02 }}>
                   <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-1">
-                    Full name *
+                    Nom complet*
                   </label>
                   <motion.input
                     type="text"
@@ -634,7 +634,7 @@ const Register = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <motion.div variants={itemVariants} whileHover={{ scale: 1.02 }}>
                     <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
-                      Phone number
+                      Numéro de téléphone
                     </label>
                     <motion.input
                       type="tel"
@@ -670,7 +670,7 @@ const Register = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <motion.div variants={itemVariants} whileHover={{ scale: 1.02 }}>
                     <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-                      Password *
+                      Mot de passe*
                     </label>
                     <div className="relative">
                       <motion.input
@@ -705,7 +705,7 @@ const Register = () => {
 
                  <motion.div variants={itemVariants} whileHover={{ scale: 1.02 }}>
                    <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
-                     Confirm password *
+                     Confirmer le mot de passe *
                    </label>
                    <div className="relative">
                      <motion.input
@@ -752,7 +752,7 @@ const Register = () => {
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                        <motion.div whileHover={{ scale: 1.02 }}>
                          <label htmlFor="paymentMethod" className="block text-sm font-medium text-gray-700 mb-1">
-                           Preferred payment method
+                           Méthode de paiement préférée
                          </label>
                          <motion.select
                            id="paymentMethod"
@@ -762,7 +762,7 @@ const Register = () => {
                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50 focus:bg-white"
                            whileFocus={{ scale: 1.02 }}
                          >
-                           <option value="">Select a method</option>
+                           <option value="">Sélectionnez une méthode</option>
                            <option value="bankily">Bankily</option>
                            <option value="paypal">PayPal</option>
                            <option value="sedad">Sedad</option>
@@ -773,7 +773,7 @@ const Register = () => {
 
                        <motion.div whileHover={{ scale: 1.02 }}>
                          <label htmlFor="dob" className="block text-sm font-medium text-gray-700 mb-1">
-                           Date of birth
+                           Date de naissance
                          </label>
                          <motion.input
                            type="date"
@@ -791,7 +791,7 @@ const Register = () => {
                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                          <motion.div whileHover={{ scale: 1.02 }}>
                            <label htmlFor="businessName" className="block text-sm font-medium text-gray-700 mb-1">
-                             Business name *
+                             Nom de l’entreprise *
                            </label>
                            <motion.input
                              type="text"
@@ -808,7 +808,7 @@ const Register = () => {
 
                          <motion.div whileHover={{ scale: 1.02 }}>
                            <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">
-                             Business category *
+                             Catégorie de l’entreprise *
                            </label>
                            <motion.input
                              type="text"
@@ -827,7 +827,7 @@ const Register = () => {
                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                          <motion.div whileHover={{ scale: 1.02 }}>
                            <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-1">
-                             Website
+                             Site web
                            </label>
                            <motion.input
                              type="url"
@@ -843,7 +843,7 @@ const Register = () => {
 
                          <motion.div whileHover={{ scale: 1.02 }}>
                            <label htmlFor="bankAccount" className="block text-sm font-medium text-gray-700 mb-1">
-                             Bank account number *
+                             Numéro de compte bancaire *
                            </label>
                            <motion.input
                              type="text"
@@ -881,13 +881,13 @@ const Register = () => {
                  whileFocus={{ scale: 1.1 }}
                />
                <label htmlFor="terms" className="text-sm text-gray-600 leading-relaxed">
-                 I agree to the{' '}
+                 J’accepte les{' '}
                  <Link to="/terms" className="text-blue-600 hover:text-blue-500 font-medium transition-colors duration-200">
-                   Terms of Service
+                   Conditions de service
                  </Link>{' '}
-                 and{' '}
+                 et{' '}
                  <Link to="/privacy" className="text-blue-600 hover:text-blue-500 font-medium transition-colors duration-200">
-                   Privacy Policy
+                   Politique de confidentialité
                  </Link>
                </label>
              </motion.div>
@@ -928,7 +928,7 @@ const Register = () => {
                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                      </motion.svg>
-                     Creating account...
+                     Création de compte...
                    </motion.div>
                  ) : (
                    <motion.span 
@@ -951,7 +951,7 @@ const Register = () => {
                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                        )}
                      </motion.svg>
-                     Create {userType} account
+                     Créer {userType} Compte
                    </motion.span>
                  )}
                </AnimatePresence>
@@ -965,13 +965,13 @@ const Register = () => {
              transition={{ delay: 1 }}
            >
              <p className="text-gray-600">
-               Already have an account?{' '}
+               Vous avez déjà un compte ?{' '}
                <Link 
                  to="/login" 
                  className="font-medium text-blue-600 hover:text-blue-500 transition-colors duration-200"
                  onClick={() => notifications.info('Redirecting to login... 🔐')}
                >
-                 Sign in
+                Se connecter
                </Link>
              </p>
            </motion.div>
@@ -987,7 +987,7 @@ const Register = () => {
                {[
                  { icon: 'M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z', text: '256-bit SSL', color: 'text-green-500' },
                  { icon: 'M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z', text: 'GDPR Compliant', color: 'text-blue-500' },
-                 { icon: 'M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z', text: 'PCI DSS Level 1', color: 'text-purple-500' }
+                 { icon: 'M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z', text: '', color: 'text-purple-500' }
                ].map((item, index) => (
                  <motion.div 
                    key={index}

@@ -107,26 +107,26 @@ const Login = () => {
   const features = [
     {
       icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
-      title: 'Secure Payments',
-      description: 'Bank-level security with end-to-end encryption and fraud protection'
+      title: 'Paiements sécurisé',
+      description: 'Sécurité de niveau bancaire avec chiffrement de bout en bout et protection contre la fraude'
     },
     {
       icon: 'M13 10V3L4 14h7v7l9-11h-7z',
-      title: 'Lightning Fast',
-      description: 'Process payments in seconds with our optimized infrastructure'
+      title: 'Très rapide',
+      description: 'Effectuez vos paiements en un instant avec notre infrastructure performante'
     },
     {
       icon: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z',
-      title: 'Multiple Wallets',
-      description: 'Support for Bankily, Sedad, PayPal, Stripe and more payment methods'
+      title: 'Gestion de plusieurs portefeuilles',
+      description: 'Compatible avec Bankily, Sedad, PayPal, Stripe et bien d’autres moyens de paiement'
     }
   ];
 
   const stats = [
-    { label: 'Transactions Processed', value: '1M+' },
-    { label: 'Active Merchants', value: '10K+' },
-    { label: 'Countries Supported', value: '15+' },
-    { label: 'Uptime', value: '99.9%' }
+    { label: '', value: '' },
+    { label: '', value: '' },
+    { label: '', value: '' },
+    { label: '', value: '' }
   ];
 
   return (
@@ -190,10 +190,10 @@ const Login = () => {
               </span>
             </div>
             <h1 className="text-4xl font-bold mb-4 leading-tight">
-              Welcome back to the future of payments
+             Bon retour dans le futur des paiements
             </h1>
             <p className="text-xl text-blue-100 leading-relaxed">
-              Join thousands of businesses who trust Nextremitly for their payment processing needs.
+             Rejoignez des milliers d’entreprises qui font confiance à Nextremitly pour leurs besoins en traitement des paiements.
             </p>
           </motion.div>
 
@@ -275,8 +275,8 @@ const Login = () => {
             }}
           >
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">Welcome back</h2>
-              <p className="text-gray-600">Sign in to your account to continue</p>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">Bon retour</h2>
+              <p className="text-gray-600">Connectez-vous à votre compte pour continue</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -306,7 +306,7 @@ const Login = () => {
 
               <motion.div variants={itemVariants}>
                 <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                  Password
+                 Mot de passe
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -353,7 +353,7 @@ const Login = () => {
                     className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                   />
                   <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-700">
-                    Remember me
+                    Se souvenir de moi
                   </label>
                 </div>
 
@@ -361,7 +361,7 @@ const Login = () => {
                   to="/forgot-password" 
                   className="text-sm font-medium text-blue-600 hover:text-blue-500 transition-colors"
                 >
-                  Forgot password?
+                  Mot de passe oublié ?
                 </Link>
               </motion.div>
 
@@ -378,7 +378,7 @@ const Login = () => {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    Signing in...
+                   Connexion en cours...
                   </div>
                 ) : (
                   'Sign in'
@@ -391,12 +391,12 @@ const Login = () => {
               variants={itemVariants}
             >
               <p className="text-gray-600">
-                Don't have an account?{' '}
+                Vous n’avez pas de compte ?{' '}
                 <Link 
                   to="/register" 
                   className="font-medium text-blue-600 hover:text-blue-500 transition-colors"
                 >
-                  Sign up
+                  S’inscrire
                 </Link>
               </p>
             </motion.div>
@@ -407,7 +407,7 @@ const Login = () => {
               variants={itemVariants}
             >
               <div className="flex-grow border-t border-gray-200"></div>
-              <span className="flex-shrink mx-4 text-gray-400 text-sm">OR</span>
+              <span className="flex-shrink mx-4 text-gray-400 text-sm">OU</span>
               <div className="flex-grow border-t border-gray-200"></div>
             </motion.div>
 

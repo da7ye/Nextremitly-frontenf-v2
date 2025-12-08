@@ -7,6 +7,7 @@ import {
 import { qrCodeApi } from "../services/qrCodeApi";
 import { useAuth } from "../contexts/AuthContext";
 
+
 const QRCodeManagement = () => {
   // États
   const [qrCodes, setQrCodes] = useState([]);
@@ -22,28 +23,28 @@ const QRCodeManagement = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const { user } = useAuth();
-
+  
   // ✅ Chargement des données
   useEffect(() => {
     if (user?.user_type === "merchant") {
       loadData();
     }
-  }, [user, showCreateModal]);
+  }, [user]); // ✅ FIXED: Removed showCreateModal to prevent double loading
 
   const loadData = async () => {
     try {
       setLoading(true);
       setError(null);
       
-      console.log('🔍 Chargement des données QR...');
+      console.log('Chargement des données QR...');
       
       const [qrData, statsData] = await Promise.all([
         qrCodeApi.getQRCodes().catch((error) => {
-          console.error('❌ Erreur QR codes:', error);
+          console.error(' Erreur QR codes:', error);
           return [];
         }),
         qrCodeApi.getStats().catch((error) => {
-          console.error('❌ Erreur stats:', error);
+          console.error('Erreur stats:', error);
           return {
             total_qrs: 0,
             active_qrs: 0,
@@ -88,7 +89,7 @@ const QRCodeManagement = () => {
       setStats(cleanStats);
       
     } catch (error) {
-      console.error('❌ Erreur lors du chargement:', error);
+      console.error(' Erreur lors du chargement:', error);
       setError('Erreur lors du chargement des données');
       toast.error('Erreur lors du chargement des données');
       loadMockData();
@@ -110,7 +111,19 @@ const QRCodeManagement = () => {
         total_revenue: 125000,
         qr_url: `${window.location.origin}/qr/qr_001`,
         merchant_name: 'Ma Boutique'
+      },
+      {
+        id: 'qr_001',
+        name: 'Boutique Principale',
+        qr_type: 'dynamic',
+        status: 'active',
+        created_at: '2024-01-15T10:00:00Z',
+        scans_count: 245,
+        total_revenue: 125000,
+        qr_url: `${window.location.origin}/qr/qr_001`,
+        merchant_name: 'Ma Boutique'
       }
+
     ];
     
     setQrCodes(mockQRs);
@@ -166,38 +179,38 @@ const QRCodeManagement = () => {
       throw new Error('Le nom est requis');
     }
     
-    if (formData.name.length > 100) {
-      throw new Error('Le nom ne peut pas dépasser 100 caractères');
-    }
-
-    if (formData.type === 'static' && !formData.fixed_amount) {
+    if (formData.qr_type === 'static' && !formData.fixed_amount) {
       throw new Error('Le montant fixe est requis pour les QR codes statiques');
     }
     
-    // Préparation des données
+    // ✅ Préparation des données
     const payload = {
       name: formData.name.trim(),
-      qr_type: formData.type,
+      qr_type: formData.qr_type,  // ✅ Utiliser qr_type
       description: formData.description?.trim() || '',
     };
-
-    if (formData.type === 'static') {
-      payload.fixed_amount = parseFloat(formData.fixed_amount);
-    }
-
-    const response = await qrCodeApi.createQRCode(payload);
     
-    if (!response.data) {
-      throw new Error('Aucune donnée reçue du serveur');
+    // ✅ Ajouter fixed_amount SEULEMENT si statique
+    if (formData.qr_type === 'static') {
+      payload.fixed_amount = parseFloat(formData.fixed_amount);
+      
+      // Validation du montant
+      if (isNaN(payload.fixed_amount) || payload.fixed_amount <= 0) {
+        throw new Error('Le montant doit être un nombre supérieur à 0');
+      }
     }
+
+    console.log('📤 Payload envoyé:', payload);
+    
+    const response = await qrCodeApi.createQRCode(payload);
     
     await loadData();
     setShowCreateModal(false);
-    toast.success(`QR Code ${formData.type === 'static' ? 'statique' : 'dynamique'} créé avec succès !`);
+    toast.success('QR Code créé avec succès !');
 
   } catch (error) {
-    console.error('Erreur création QR Code:', error);
-    setError(`Erreur lors de la création: ${error.message}`);
+    console.error('❌ Erreur création:', error);
+    setError(error.message || 'Erreur lors de la création');
     toast.error(error.message || 'Erreur lors de la création');
   } finally {
     setSubmitting(false);
@@ -280,7 +293,7 @@ const QRCodeManagement = () => {
   if (qrData.qr_type === 'static') {
     ctx.fillText(`STATIC: ${qrData.fixed_amount} MRU`, 100, 105);
   } else {
-    ctx.fillText('DYNAMIC', 100, 105);
+    ctx.fillText('', 100, 105);
   }
 
   return canvas.toDataURL();
@@ -290,7 +303,7 @@ const QRCodeManagement = () => {
  const CreateQRModal = () => {
   const [formData, setFormData] = useState({
     name: '',
-    type: 'static',
+    qr_type: 'static',
     fixed_amount: '',
     description: ''
   });
@@ -310,7 +323,7 @@ const QRCodeManagement = () => {
       return;
     }
 
-    if (formData.type === 'static' && !formData.fixed_amount) {
+    if (formData.qr_type === 'static' && !formData.fixed_amount) {
       setFormError('Le montant fixe est requis pour les QR codes statiques');
       return;
     }
@@ -334,7 +347,7 @@ const QRCodeManagement = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nom du QR Code *
+              Nom du QR Code 
             </label>
             <input
               type="text"
@@ -349,14 +362,14 @@ const QRCodeManagement = () => {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Type de QR Code *
+              Type de QR Code 
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setFormData({...formData, type: 'static'})}
+                onClick={() => setFormData({...formData, qr_type: 'static'})}
                 className={`p-4 border rounded-lg text-center transition-all ${
-                  formData.type === 'static'
+                  formData.qr_type === 'static'
                     ? 'border-blue-300 bg-blue-50 ring-2 ring-blue-100'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
@@ -369,9 +382,9 @@ const QRCodeManagement = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setFormData({...formData, type: 'dynamic'})}
+                onClick={() => setFormData({...formData, qr_type: 'dynamic'})}
                 className={`p-4 border rounded-lg text-center transition-all ${
-                  formData.type === 'dynamic'
+                  formData.qr_type === 'dynamic'
                     ? 'border-purple-300 bg-purple-50 ring-2 ring-purple-100'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
@@ -385,10 +398,10 @@ const QRCodeManagement = () => {
             </div>
           </div>
 
-          {formData.type === 'static' && (
+          {formData.qr_type === 'static' && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Montant fixe (MRU) *
+                Montant fixe (MRU)m 
               </label>
               <input
                 type="number"
@@ -506,23 +519,23 @@ const QRCodeManagement = () => {
         </div>
 
         <div className="space-y-3 mb-6">
-          <div className="flex justify-between">
+          {/* <div className="flex justify-between">
             <span className="text-gray-600">Type:</span>
             <span className="font-medium capitalize">
               {selectedQR.qr_type === 'static' ? 'Statique' : 'Dynamique'}
             </span>
-          </div>
+          </div> */}
           
-          {selectedQR.qr_type === 'static' && (
+          {/* {selectedQR.qr_type === 'static' && (
             <div className="flex justify-between">
               <span className="text-gray-600">Montant fixe:</span>
               <span className="font-medium text-blue-600">
                 {selectedQR.fixed_amount} MRU
               </span>
             </div>
-          )}
+          )} */}
           
-          <div className="flex justify-between">
+          {/* <div className="flex justify-between">
             <span className="text-gray-600">Statut:</span>
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${
               selectedQR.status === 'active' 
@@ -531,26 +544,26 @@ const QRCodeManagement = () => {
             }`}>
               {selectedQR.status === 'active' ? 'Actif' : 'Inactif'}
             </span>
-          </div>
+          </div> */}
           
-          <div className="flex justify-between">
+          {/* <div className="flex justify-between">
             <span className="text-gray-600">Scans:</span>
             <span className="font-medium">{selectedQR.scans_count || 0}</span>
-          </div>
+          </div> */}
           
-          <div className="flex justify-between">
+          {/* <div className="flex justify-between">
             <span className="text-gray-600">Revenus générés:</span>
             <span className="font-medium text-green-600">
               {(selectedQR.total_revenue || 0).toLocaleString()} MRU
             </span>
-          </div>
+          </div> */}
           
-          <div className="flex justify-between">
+          {/* <div className="flex justify-between">
             <span className="text-gray-600">Date création:</span>
             <span className="text-gray-700">
               {selectedQR.created_at ? new Date(selectedQR.created_at).toLocaleDateString('fr-FR') : 'N/A'}
             </span>
-          </div>
+          </div> */}
           
           <div className="pt-2">
             <span className="text-gray-600 block mb-1">URL:</span>
@@ -711,6 +724,10 @@ const QRCodeManagement = () => {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Pas d'image
+                </th>
+
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -731,25 +748,32 @@ const QRCodeManagement = () => {
                   
                   {/* Type */}
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                      (qr.qr_type || qr.type) === 'static' 
-                        ? 'bg-blue-100 text-blue-800' 
-                        : 'bg-purple-100 text-purple-800'
-                    }`}>
-                      {(qr.qr_type || qr.type) === 'static' ? 'Statique' : 'Dynamique'}
+                    <span
+                      className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                        qr.qr_type === 'static'
+                          ? 'bg-blue-100 text-blue-800'
+                          : 'bg-purple-100 text-purple-800'
+                      }`}
+                    >
+                      {qr.qr_type === 'static' ? 'Statique' : 'Dynamique'}
                     </span>
                   </td>
+
+{/* Statut */}
+<td className="px-6 py-4 whitespace-nowrap">
+  <span
+    className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+      qr.status === 'active'
+        ? 'bg-green-100 text-green-800'
+        : 'bg-gray-100 text-gray-800'
+    }`}
+  >
+    {qr.status === 'active' ? 'Actif' : 'Inactif'}
+  </span>
+</td>
+
                   
-                  {/* Statut */}
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                      qr.status === 'active' 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {qr.status === 'active' ? 'Actif' : 'Inactif'}
-                    </span>
-                  </td>
+                
                   
                   {/* Scans */}
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -774,16 +798,17 @@ const QRCodeManagement = () => {
                     {qr.created_at ? new Date(qr.created_at).toLocaleDateString('fr-FR') : 'N/A'}
                   </td>
                   
+                  
                   {/* Actions */}
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <div className="flex items-center justify-end space-x-2">
-                      <button
+                      {/* { <button
                         onClick={() => setSelectedQR(qr)}
                         className="text-blue-600 hover:text-blue-900 p-1 hover:bg-blue-50 rounded transition-colors"
                         title="Voir détails"
                       >
                         <Eye size={16} />
-                      </button>
+                      </button> } */}
                       <button
                         onClick={() => {
                           try {
@@ -816,6 +841,21 @@ const QRCodeManagement = () => {
                     </button>
                     </div>
                   </td>
+                  {/*image*/}
+                  
+                <td className="px-6 py-4 whitespace-nowrap">
+                  {qr.qr_image ? (
+                    <img
+                      src={qr.qr_image}
+                      alt="QR Code"
+                      className="w-16 h-16 border rounded-md cursor-pointer"
+                      onClick={() => setSelectedQR(qr)} 
+                    />
+                  ) : (
+                    <span className="text-gray-400">Pas d'image</span>
+                  )}
+                </td>
+
                 </tr>
               )) : (
                 <tr>
@@ -835,8 +875,20 @@ const QRCodeManagement = () => {
               )}
             </tbody>
           </table>
+               {selectedQR && (
+                  <div
+                      className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50"
+                      onClick={() => setSelectedQR(null)} // fermer en cliquant
+                    >
+                      <img
+                        src={selectedQR}
+                        alt="QR Code"
+                        className="max-w-xs sm:max-w-md lg:max-w-lg border-4 border-white rounded-lg shadow-lg"
+                      />
+                  </div>
+                )}
+           </div>
         </div>
-      </div>
 
       {/* Modals */}
       <CreateQRModal />

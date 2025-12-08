@@ -51,39 +51,12 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-// Ajoutez cette méthode à votre objet publicQrApi
-deleteQR: async (qrId) => {
-  try {
-    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-    if (!token) {
-      throw new Error('Authentification requise');
-    }
-
-    const response = await api.delete(`/qr-codes/${qrId}/`, {
-      headers: {
-        Authorization: `Token ${token}`
-      }
-    });
-
-    return response.data;
-  } catch (error) {
-    console.error('API Error - deleteQR:', error);
-    const formattedMessage = error.response?.data?.error || 
-                            error.response?.data?.message || 
-                            'Erreur lors de la suppression du QR code';
-    throw { 
-      ...error, 
-      formattedMessage 
-    };
-  }
-}
-
 export const publicQrApi = {
   // ✅ Correspondant à public_qr_detail dans views.py
-  validateQR: async (qrId) => {
+  validateQR: async (qrId, countScan = false) => {
     try {
-      console.log('🔍 Validation QR Code:', qrId);
-      const response = await api.get(`/public/qr/${qrId}/`);
+      console.log('🔍 Validation QR Code:', qrId, `(count_scan=${countScan})`);
+      const response = await api.get(`/public/qr/${qrId}/?count_scan=${countScan}`);
       
       console.log('✅ Réponse validation QR:', response.data);
       
@@ -103,10 +76,10 @@ export const publicQrApi = {
   },
 
   // ✅ Alias pour compatibilité avec le nouveau composant
-  getQRDetails: async (qrId) => {
+ getQRDetails: async (qrId, countScan = true) => {
     try {
-      console.log('🔍 Récupération détails QR:', qrId);
-      const response = await api.get(`/public/qr/${qrId}/`);
+      console.log('🔍 Récupération détails QR:', qrId, `(count_scan=${countScan})`);
+      const response = await api.get(`/public/qr/${qrId}/?count_scan=${countScan}`);
       
       return {
         id: qrId,
@@ -244,27 +217,44 @@ export const publicQrApi = {
   },
 
   // 💳 Récupérer les portefeuilles supportés
-  getWalletProviders: async () => {
+    getQRWallets: async (qrId) => {
+      try {
+        const response = await api.get(`/public/qr/${qrId}/wallets/`);
+        // response.data est la liste des MerchantWalletSerializer
+        return response.data;
+      } catch (error) {
+        console.error('❌ Error fetching QR wallets:', error);
+        throw new Error("Erreur lors du chargement des portefeuilles du QR");
+      }
+    },
+
+  // 🗑️ Supprimer un QR code (authentification requise)
+  deleteQR: async (qrId) => {
     try {
-      const response = await api.get('/public/wallet-providers/');
-      return response.data.map(provider => ({
-        id: provider.id,
-        name: provider.name,
-        display_name: provider.display_name || provider.name,
-        logo_url: provider.logo_url,
-        supports_otp: provider.supports_otp
-      }));
+      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+      if (!token) {
+        throw new Error('Authentification requise');
+      }
+
+      const response = await api.delete(`/qr-codes/${qrId}/`, {
+        headers: {
+          Authorization: `Token ${token}`
+        }
+      });
+
+      return response.data;
     } catch (error) {
-      console.error('❌ Error fetching wallet providers:', error);
-      // Fallback data si l'API n'est pas disponible
-      return [
-        { id: 'bankily', name: 'bankily', display_name: 'Bankily', supports_otp: true },
-        { id: 'sedad', name: 'sedad', display_name: 'Sadad', supports_otp: true },
-        { id: 'bimbank', name: 'bimbank', display_name: 'BIM Bank', supports_otp: true },
-        { id: 'mtn_mobile_money', name: 'mtn_mobile_money', display_name: 'MTN Mobile Money', supports_otp: true }
-      ];
+      console.error('API Error - deleteQR:', error);
+      const formattedMessage = error.response?.data?.error || 
+                              error.response?.data?.message || 
+                              'Erreur lors de la suppression du QR code';
+      throw { 
+        ...error, 
+        formattedMessage 
+      };
     }
   }
+
 };
 
 // ============================================================================

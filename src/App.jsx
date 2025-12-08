@@ -52,40 +52,43 @@ function AppWithAuth() {
       <Navbar />
       <main className="flex-grow">
         <Routes>
-          {/* Public routes */}
+          {/* ✅ 1. PUBLIC QR ROUTES - DOIT ÊTRE EN PREMIER */}
+          <Route path="/qr/:qrId" element={<PublicQRPaymentPage />} />
+          
+          <Route path="/public/qr/:qrId" element={<PublicQRPaymentPage />} />
+          <Route path="/qr-codes/qr/:qrId" element={<PublicQRPaymentPage />} />
+          <Route path="/qr/:qrId" element={<PublicQRPaymentPage />} />
+
+
+          {/* ✅ 2. Public routes */}
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/history" element={<TransactionHistory />} />
           <Route path="/personelprofile" element={<PersonnelProfile />} />
-          // Dans votre fichier de routes principal (ex: App.jsx)
-          <Route path="/qr/:qrId" element={<PublicQRPaymentPage />} />
-          <Route path="qr-codes/qr/:qrId" element={<PublicQRPaymentPage />} />
-         
           
-          
-          {/* Authentication routes */}
+          {/* ✅ 3. Authentication routes */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           
-          {/* Payment Widget (accessible without auth for customer payments) */}
+          {/* ✅ 4. Payment Widget (accessible without auth for customer payments) */}
           <Route path="/payment/:sessionId" element={<PaymentWidget />} />
           
-          {/* Protected routes */}
+          {/* ✅ 5. Protected routes */}
           <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
-          <Route path="profile" element={<Profile />} />
-          <Route path="wallets" element={<MerchantWallets />} />
-          <Route path="api-keys" element={<APIKeysManagement />} />
-          <Route path="test-payment" element={<PaymentTest />} />
-          <Route path="documentation" element={<Documentation />} />
-          {/* CORRIGÉ - Enlever les slashes au début */}
-          <Route path="qr-codes" element={<QRCodeManagement />} />
-          <Route path="merchant/qr-codes" element={<QRCodeManagement />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="wallets" element={<MerchantWallets />} />
+            <Route path="api-keys" element={<APIKeysManagement />} />
+            <Route path="test-payment" element={<PaymentTest />} />
+            <Route path="documentation" element={<Documentation />} />
+            {/* ✅ QR Codes management - protected routes */}
+            <Route path="qr-codes" element={<QRCodeManagement />} />
+            <Route path="merchant/qr-codes" element={<QRCodeManagement />} />
           </Route>
           
-          {/* Catch all route */}
+          {/* ✅ Catch all route */}
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>

@@ -108,10 +108,16 @@ export const qrCodeApi = {
     // ✅ Envoyer SEULEMENT les champs autorisés par le backend
     const requestData = {
       name: data.name.trim(),
-      qr_type: data.type,
+      qr_type: data.qr_type,
       description: data.description ? data.description.trim() : ''
     };
-    
+    // 🧩 Ajouter le montant fixe si le type est statique
+    if (data.qr_type === 'static') {
+      if (!data.fixed_amount) {
+        throw new Error('Le montant fixe est requis pour un QR code statique');
+      }
+      requestData.fixed_amount = parseFloat(data.fixed_amount);
+    }
     console.log('📤 Données nettoyées envoyées au serveur:', requestData);
     
     const response = await api.post('/qr-codes/', requestData);
@@ -178,7 +184,7 @@ export const qrCodeApi = {
       const newQR = {
         id: `qr_${Date.now()}`,
         name: data.name,
-        qr_type: data.type,
+        qr_type: data.qr_type,
         description: data.description || '',
         status: 'active',
         created_at: new Date().toISOString(),
@@ -358,7 +364,7 @@ export const qrUtils = {
       ...qr,
       formattedDate: new Date(qr.created_at).toLocaleDateString('fr-FR'),
       statusLabel: qr.status === 'active' ? 'Actif' : 'Inactif',
-      typeLabel: qr.qr_type === 'static' ? 'Statique' : 'Dynamique'
+      typeLabel: qr_type === 'static' ? 'Statique' : 'Dynamique'
     };
   },
 

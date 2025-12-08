@@ -4,32 +4,30 @@ import { toast } from 'react-hot-toast';
 import { 
   Loader2, CheckCircle, XCircle, DollarSign, 
   CreditCard, Smartphone, User, ArrowLeft,
-  Shield, QrCode, Copy, ChevronDown, AlertCircle
+  Shield, QrCode, Copy, ChevronDown, AlertCircle,
+  Eye, Download
 } from 'lucide-react';
 import { publicQrApi, formatAmount, validateMauritanianPhone } from '../services/publicQrApi';
 
 const PublicQRPaymentPage = () => {
   const { qrId: paramQrId } = useParams();
   const navigate = useNavigate();
-  const loadingRef = useRef(false); // ✅ Empêcher les doubles appels
+  const loadingRef = useRef(false);
   
   // ✅ MÉTHODE ROBUSTE pour extraire le QR ID
   const getQRId = () => {
-    // 1. Depuis les paramètres de route
     if (paramQrId) {
       console.log('🔍 QR ID depuis params:', paramQrId);
       return paramQrId;
     }
     
-    // 2. Depuis l'URL (plusieurs formats possibles)
     const path = window.location.pathname;
     console.log('🔍 Path actuel:', path);
     
     const patterns = [
-      /\/qr\/([^\/]+)$/,           // /qr/qr_123
-      /\/payment\/([^\/]+)$/,      // /payment/qr_123
-      /\/public\/qr\/([^\/]+)$/,   // /public/qr/qr_123
-      /\/qr-codes\/qr\/([^\/]+)$/, // /qr-codes/qr/qr_123
+      /\/qr\/([^\/]+)$/,
+      /\/public\/qr\/([^\/]+)$/,
+      /\/qr-codes\/qr\/([^\/]+)$/,
     ];
     
     for (const pattern of patterns) {
@@ -40,7 +38,6 @@ const PublicQRPaymentPage = () => {
       }
     }
     
-    // 3. Depuis le dernier segment s'il commence par 'qr_'
     const segments = path.split('/').filter(Boolean);
     const lastSegment = segments[segments.length - 1];
     
@@ -49,7 +46,6 @@ const PublicQRPaymentPage = () => {
       return lastSegment;
     }
     
-    // 4. Fallback pour les tests
     console.warn('⚠️ Aucun QR ID trouvé, utilisation du fallback');
     return 'qr_001';
   };
@@ -62,47 +58,69 @@ const PublicQRPaymentPage = () => {
     error: null,
     amount: '',
     phoneNumber: '',
-    selectedWallet: 'bankily',
+    selectedWallet: null, // ✅ Changed to null initially
     step: 'amount',
     otp: '',
     sessionId: null,
     processing: false,
     paymentSuccess: false,
-    paymentDetails: null
+    paymentDetails: null,
+    showQRDetails: false
   });
 
-  // ✅ Wallets disponibles (correspondant au backend)
-  const wallets = [
-    { 
-      id: 'bankily', 
-      name: 'Bankily', 
-      icon: <CreditCard size={20} />,
-      color: 'bg-blue-500'
-    },
-    { 
-      id: 'sedad', 
-      name: 'Sadad', 
-      icon: <CreditCard size={20} />,
-      color: 'bg-green-500'
-    },
-    { 
-      id: 'bimbank', 
-      name: 'BIM Bank', 
-      icon: <CreditCard size={20} />,
-      color: 'bg-purple-500'
-    },
-    { 
-      id: 'mtn_mobile_money',
-      name: 'MTN Mobile Money', 
-      icon: <Smartphone size={20} />,
-      color: 'bg-yellow-500'
-    }
-  ];
+  // ✅ CORRECTION PRINCIPALE: Mapper correctement les données des wallets
+  const [merchantWallets, setMerchantWallets] = useState([]);
 
-  // ✅ Chargement des données QR avec protection contre les doubles appels
+  useEffect(() => {
+    const loadWallets = async () => {
+      if (!qrId) return;
+      
+      try {
+        console.log('🔄 Chargement des wallets pour QR:', qrId);
+        const wallets = await publicQrApi.getQRWallets(qrId);
+        console.log('📥 Wallets reçus du backend:', wallets);
+        
+        // ✅ CORRECTION: Mapper correctement selon la structure du backend
+        const formatted = wallets.map(w => ({
+          id: w.provider.name,           // ✅ Utiliser provider.name (ex: "bankily")
+          name: w.provider.display_name, // ✅ Utiliser provider.display_name (ex: "Bankily")
+          wallet_id: w.wallet_id,        // ✅ Ajouter wallet_id du merchant
+          wallet_name: w.wallet_name,    // ✅ Ajouter wallet_name personnalisé
+          logo: w.provider.logo_url,     // ✅ Utiliser provider.logo_url
+          is_active: w.is_active,        // ✅ Vérifier si actif
+          supports_otp: w.provider.supports_otp, // ✅ Support OTP
+          color:
+            w.provider.name === "bankily" ? "bg-blue-500" :
+            w.provider.name === "sedad" ? "bg-green-500" :
+            w.provider.name === "bimbank" ? "bg-purple-500" :
+            w.provider.name === "mtn_mobile_money" ? "bg-yellow-500" :
+            "bg-gray-500",
+          icon: <CreditCard size={20} />  
+        }));
+        
+        console.log('✅ Wallets formatés:', formatted);
+        setMerchantWallets(formatted);
+        
+        // ✅ Sélectionner automatiquement le premier wallet
+        if (formatted.length > 0) {
+          setState(prev => ({ 
+            ...prev, 
+            selectedWallet: formatted[0].id 
+          }));
+        }
+      } catch (error) {
+        console.error('❌ Erreur chargement wallets:', error);
+        toast.error('Impossible de charger les moyens de paiement');
+      }
+    };
+
+    loadWallets();
+  }, [qrId]);
+
+
+  // ✅ Chargement des données QR avec protection
   useEffect(() => {
     const loadQRData = async () => {
-      // ✅ Protection contre les appels multiples
       if (loadingRef.current) {
         console.log('⚠️ Chargement déjà en cours, ignoré');
         return;
@@ -110,9 +128,6 @@ const PublicQRPaymentPage = () => {
 
       console.log('🔍 === DÉBUT CHARGEMENT QR CODE ===');
       console.log('QR ID final:', qrId);
-      console.log('URL complète:', window.location.href);
-      console.log('Pathname:', window.location.pathname);
-      console.log('Params depuis useParams:', paramQrId);
       
       if (!qrId || qrId === 'undefined') {
         const errorMsg = 'QR Code manquant dans l\'URL';
@@ -126,19 +141,22 @@ const PublicQRPaymentPage = () => {
       }
 
       try {
-        loadingRef.current = true; // ✅ Marquer comme en cours
+        loadingRef.current = true;
         
-        console.log('📤 Appel API validateQR...');
-        const data = await publicQrApi.validateQR(qrId);
-        console.log('✅ Données QR reçues:', data);
+        // ✅ FIXED: استدعاء API واحد فقط لتجنب العد المزدوج
+        console.log('📤 Chargement des détails du QR Code...');
+        const response = await publicQrApi.getQRDetails(qrId);
+        console.log('✅ Réponse API reçue:', response);
         
-        if (!data.isValid) {
+        // ✅ Vérifier la validité
+        if (!response.is_valid) {
           throw new Error('QR Code invalide ou expiré');
         }
 
+        // ✅ Stocker les données dans le state
         setState(prev => ({
           ...prev,
-          qrData: data,
+          qrData: response, // ✅ Utiliser directement la réponse
           loading: false,
           error: null
         }));
@@ -147,7 +165,6 @@ const PublicQRPaymentPage = () => {
 
       } catch (error) {
         console.error('❌ Erreur validation QR:', error);
-        console.error('❌ Message d\'erreur:', error.formattedMessage || error.message);
         
         const errorMessage = error.formattedMessage || error.message || 'Erreur lors du chargement du QR Code';
         
@@ -159,20 +176,19 @@ const PublicQRPaymentPage = () => {
         
         toast.error(errorMessage);
       } finally {
-        loadingRef.current = false; // ✅ Libérer le verrou
+        loadingRef.current = false;
       }
     };
 
-    // ✅ Délai pour éviter les appels rapides multiples
     const timeoutId = setTimeout(loadQRData, 100);
     
     return () => {
       clearTimeout(timeoutId);
       loadingRef.current = false;
     };
-  }, [qrId]); // ✅ Supprimer paramQrId des dépendances pour éviter double trigger
+  }, [qrId]);
 
-  // ✅ Soumission du montant
+  // ✅ Fonctions de paiement
   const handleAmountSubmit = () => {
     console.log('💰 Soumission montant:', state.amount);
     
@@ -197,196 +213,305 @@ const PublicQRPaymentPage = () => {
     console.log('✅ Passage à l\'étape téléphone');
   };
 
-  // ✅ Soumission du téléphone et initiation du paiement
   const handlePhoneSubmit = async () => {
     console.log('📱 Soumission téléphone:', state.phoneNumber);
-    console.log('💳 Wallet sélectionné:', state.selectedWallet);
     
     if (!state.phoneNumber.trim()) {
       toast.error('Veuillez saisir votre numéro de téléphone');
       return;
     }
     
-    if (!validateMauritanianPhone(state.phoneNumber)) {
-      toast.error('Numéro de téléphone invalide. Format: 2XXXXXXX, 3XXXXXXX, ou 4XXXXXXX');
+    if (state.phoneNumber.length !== 8) {
+      toast.error('Le numéro doit contenir 8 chiffres');
       return;
     }
 
+    // ✅ CORRECTION: Vérifier qu'un wallet est sélectionné
+    if (!state.selectedWallet) {
+      toast.error('Veuillez sélectionner un moyen de paiement');
+      return;
+    }
+
+    setState(prev => ({ ...prev, processing: true }));
+
     try {
-      setState(prev => ({ ...prev, processing: true }));
-      
-      console.log('📤 Initiation paiement avec:', {
+      console.log('🔄 Initiation du paiement...');
+      console.log('Données:', {
         qrId,
         amount: state.amount,
         walletType: state.selectedWallet,
         phoneNumber: state.phoneNumber
       });
-      
+
       const response = await publicQrApi.initiatePayment({
         qrId,
         amount: state.amount,
-        walletType: state.selectedWallet,
-        phoneNumber: state.phoneNumber
+        walletType: state.selectedWallet, // ✅ Utiliser le wallet sélectionné
+        phoneNumber: state.phoneNumber,
+        customerName: ''
       });
-      
+
       console.log('✅ Réponse initiation:', response);
-      
+
       setState(prev => ({
         ...prev,
         sessionId: response.session_id,
         step: 'otp',
         processing: false
       }));
-      
-      toast.success('Code OTP envoyé avec succès');
+
+      toast.success('Code OTP envoyé avec succès!');
+
     } catch (error) {
-      console.error('❌ Erreur initiation paiement:', error);
+      console.error('❌ Erreur initiation:', error);
       setState(prev => ({ ...prev, processing: false }));
       toast.error(error.formattedMessage || 'Erreur lors de l\'envoi du code OTP');
     }
   };
 
-  // ✅ Vérification OTP et finalisation
   const handleOtpSubmit = async () => {
-    console.log('🔐 Soumission OTP:', state.otp);
-    console.log('🆔 Session ID:', state.sessionId);
-    
-    if (state.otp.length !== 4 && state.otp.length !== 6) {
-      toast.error('Veuillez saisir le code OTP complet');
+    if (!state.otp || (state.otp.length !== 4 && state.otp.length !== 6)) {
+      toast.error('Code OTP invalide');
       return;
     }
 
+    setState(prev => ({ ...prev, processing: true }));
+
     try {
-      setState(prev => ({ ...prev, processing: true }));
+      console.log('🔐 Vérification OTP...');
       
-      const result = await publicQrApi.verifyOTP(state.sessionId, state.otp);
-      console.log('✅ Résultat paiement:', result);
+      const response = await publicQrApi.verifyOTP(state.sessionId, state.otp);
       
+      console.log('✅ Paiement réussi:', response);
+
       setState(prev => ({
         ...prev,
         paymentSuccess: true,
-        paymentDetails: result,
-        processing: false,
-        step: 'success'
+        paymentDetails: response,
+        processing: false
       }));
-      
+
       toast.success('Paiement effectué avec succès!');
+
     } catch (error) {
       console.error('❌ Erreur vérification OTP:', error);
       setState(prev => ({ ...prev, processing: false }));
-      toast.error(error.formattedMessage || 'Code OTP invalide');
+      toast.error(error.formattedMessage || 'Code OTP incorrect');
     }
   };
 
-  // ✅ Retour en arrière
   const goBack = () => {
-    setState(prev => {
-      const newStep = prev.step === 'phone' ? 'amount' : prev.step === 'otp' ? 'phone' : prev.step;
-      console.log('⬅️ Retour vers étape:', newStep);
-      return { ...prev, step: newStep };
+    if (state.step === 'phone') {
+      setState(prev => ({ ...prev, step: 'amount' }));
+    } else if (state.step === 'otp') {
+      setState(prev => ({ ...prev, step: 'phone', otp: '' }));
+    }
+  };
+
+  const resetPayment = () => {
+    setState({
+      qrData: state.qrData,
+      loading: false,
+      error: null,
+      amount: '',
+      phoneNumber: '',
+      selectedWallet: merchantWallets.length > 0 ? merchantWallets[0].id : null,
+      step: 'amount',
+      otp: '',
+      sessionId: null,
+      processing: false,
+      paymentSuccess: false,
+      paymentDetails: null,
+      showQRDetails: false
     });
   };
 
-  // ✅ Reset pour nouveau paiement
-  const resetPayment = () => {
-    console.log('🔄 Reset paiement');
-    setState(prev => ({
-      ...prev,
-      amount: '',
-      phoneNumber: '',
-      otp: '',
-      step: 'amount',
-      sessionId: null,
-      paymentDetails: null,
-      paymentSuccess: false
-    }));
+  // Modal détails QR Code
+  const QRDetailsModal = () => {
+    if (!state.showQRDetails || !state.qrData) return null;
+
+    return (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="bg-white rounded-2xl max-w-md w-full p-6 relative">
+          <button
+            onClick={() => setState(prev => ({ ...prev, showQRDetails: false }))}
+            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            <XCircle size={24} />
+          </button>
+
+          <div className="text-center mb-6">
+            <div className="bg-gradient-to-br from-blue-100 to-emerald-100 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+              <QrCode className="h-8 w-8 text-blue-600" />
+            </div>
+            <h3 className="text-2xl font-bold text-gray-800 mb-2">Détails du QR Code</h3>
+          </div>
+
+          <div className="space-y-4">
+            <div className="bg-gray-50 rounded-xl p-4">
+              <p className="text-sm text-gray-600 mb-1">Commerçant</p>
+              <p className="text-lg font-semibold text-gray-800">{state.qrData.merchant_name}</p>
+            </div>
+
+            <div className="bg-gray-50 rounded-xl p-4">
+              <p className="text-sm text-gray-600 mb-1">ID du QR Code</p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-mono text-gray-800">{qrId}</p>
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(qrId);
+                    toast.success('ID copié!');
+                  }}
+                  className="text-blue-600 hover:text-blue-700"
+                >
+                  <Copy size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-gray-50 rounded-xl p-4">
+              <p className="text-sm text-gray-600 mb-1">URL de paiement</p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-mono text-gray-800 truncate mr-2">
+                  {window.location.href}
+                </p>
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(window.location.href);
+                    toast.success('URL copiée!');
+                  }}
+                  className="text-blue-600 hover:text-blue-700"
+                >
+                  <Copy size={16} />
+                </button>
+              </div>
+            </div>
+
+            {/* ✅ AJOUT: Afficher les wallets disponibles */}
+            <div className="bg-gray-50 rounded-xl p-4">
+              <p className="text-sm text-gray-600 mb-2">Moyens de paiement acceptés</p>
+              <div className="flex flex-wrap gap-2">
+                {merchantWallets.map((wallet) => (
+                  <span
+                    key={wallet.id}
+                    className={`${wallet.color} text-white px-3 py-1 rounded-full text-xs font-medium`}
+                  >
+                    {wallet.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 text-sm">
+              <Shield size={16} className="text-green-500" />
+              <span className={state.qrData.is_active ? 'text-green-600 font-medium' : 'text-red-600 font-medium'}>
+                {state.qrData.is_active ? 'QR Code actif' : 'QR Code inactif'}
+              </span>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setState(prev => ({ ...prev, showQRDetails: false }))}
+            className="w-full mt-6 py-3 bg-gradient-to-r from-blue-600 to-emerald-600 text-white rounded-xl hover:from-blue-700 hover:to-emerald-700 font-semibold"
+          >
+            Fermer
+          </button>
+        </div>
+      </div>
+    );
   };
 
-  // ✅ RENDU - Loading
+  // États d'affichage
   if (state.loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center max-w-md mx-4">
-          <Loader2 className="animate-spin h-12 w-12 mx-auto mb-4 text-blue-500" />
-          <h2 className="text-xl font-bold mb-2">Chargement du QR Code...</h2>
-          <div className="bg-white p-4 rounded-lg shadow-sm border">
-            <p className="text-sm text-gray-600 mb-1"><strong>QR ID:</strong> {qrId}</p>
-            <p className="text-sm text-gray-600 mb-1"><strong>URL:</strong> {window.location.href}</p>
-            <p className="text-sm text-gray-600"><strong>Params:</strong> {paramQrId || 'Aucun'}</p>
-          </div>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-emerald-50 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-blue-600 mx-auto mb-4" />
+          <p className="text-gray-600 font-medium">Chargement du QR Code...</p>
         </div>
       </div>
     );
   }
 
-  // ✅ RENDU - Erreur
   if (state.error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-xl shadow-sm p-6 text-center">
-          <XCircle className="h-12 w-12 mx-auto mb-4 text-red-500" />
-          <h2 className="text-xl font-bold mb-2 text-red-600">Erreur de chargement</h2>
-          <p className="text-gray-700 mb-4">{state.error}</p>
-          
-          <div className="bg-gray-100 p-3 rounded text-sm mb-4 text-left">
-            <p><strong>QR ID:</strong> {qrId}</p>
-            <p><strong>URL:</strong> {window.location.href}</p>
-            <p><strong>Pathname:</strong> {window.location.pathname}</p>
-            <p><strong>Params:</strong> {paramQrId || 'Aucun'}</p>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-emerald-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-8 text-center">
+          <div className="bg-red-100 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+            <XCircle className="h-8 w-8 text-red-600" />
           </div>
-          
-          <div className="space-y-2">
-            <button
-              onClick={() => window.location.reload()}
-              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-            >
-              Réessayer
-            </button>
-            <button
-              onClick={() => navigate('/')}
-              className="w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
-            >
-              Retour à l'accueil
-            </button>
-          </div>
+          <h2 className="text-2xl font-bold text-gray-800 mb-3">QR Code invalide</h2>
+          <p className="text-gray-600 mb-6">{state.error}</p>
+          <button
+            onClick={() => navigate('/')}
+            className="w-full py-3 bg-gradient-to-r from-blue-600 to-emerald-600 text-white rounded-xl hover:from-blue-700 hover:to-emerald-700 font-semibold"
+          >
+            Retour à l'accueil
+          </button>
         </div>
       </div>
     );
   }
 
-  // ✅ RENDU - Succès
   if (state.paymentSuccess) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-xl shadow-sm p-6 text-center">
-          <CheckCircle className="h-16 w-16 mx-auto mb-4 text-green-500" />
-          <h2 className="text-2xl font-bold mb-4 text-green-600">Paiement Réussi!</h2>
-          
-          <div className="bg-green-50 p-4 rounded-lg mb-6 text-left space-y-2">
-            <div className="flex justify-between">
-              <span className="text-gray-600">Montant:</span>
-              <span className="font-medium">{formatAmount(state.paymentDetails?.amount || state.amount)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600">Commerçant:</span>
-              <span className="font-medium">{state.qrData?.merchantName || 'NextRemitly'}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600">Transaction:</span>
-              <span className="font-mono text-xs">{state.paymentDetails?.transaction_id || 'TXN_SUCCESS'}</span>
-            </div>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-emerald-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-8 text-center">
+          <div className="bg-gradient-to-br from-green-100 to-emerald-100 rounded-full p-6 w-24 h-24 mx-auto mb-6 animate-bounce">
+            <CheckCircle className="h-12 w-12 text-green-600" />
           </div>
+          
+          <h2 className="text-3xl font-bold text-gray-800 mb-3">Paiement réussi!</h2>
+          <p className="text-gray-600 mb-6">Votre transaction a été effectuée avec succès</p>
+          
+          {state.paymentDetails && (
+            <div className="bg-gray-50 rounded-xl p-6 mb-6 space-y-3 text-left">
+              <div className="flex justify-between items-center pb-3 border-b">
+                <span className="text-gray-600">Montant</span>
+                <span className="text-2xl font-bold text-gray-800">
+                  {formatAmount(state.paymentDetails.amount)}
+                </span>
+              </div>
+              
+              <div className="flex justify-between">
+                <span className="text-gray-600">Commerçant</span>
+                <span className="font-semibold text-gray-800">{state.paymentDetails.merchant_name}</span>
+              </div>
+              
+              <div className="flex justify-between">
+                <span className="text-gray-600">Transaction ID</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-sm text-gray-800">{state.paymentDetails.transaction_id?.slice(0, 8)}...</span>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(state.paymentDetails.transaction_id);
+                      toast.success('ID copié!');
+                    }}
+                    className="text-blue-600 hover:text-blue-700"
+                  >
+                    <Copy size={14} />
+                  </button>
+                </div>
+              </div>
+              
+              <div className="flex justify-between">
+                <span className="text-gray-600">Date</span>
+                <span className="font-medium text-gray-800">{new Date().toLocaleDateString('fr-FR')}</span>
+              </div>
+            </div>
+          )}
           
           <div className="space-y-3">
             <button
               onClick={resetPayment}
-              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              className="w-full py-3 bg-gradient-to-r from-blue-600 to-emerald-600 text-white rounded-xl hover:from-blue-700 hover:to-emerald-700 font-semibold"
             >
               Nouveau paiement
             </button>
+            
             <button
               onClick={() => navigate('/')}
-              className="w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+              className="w-full py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 font-medium"
             >
               Retour à l'accueil
             </button>
@@ -396,49 +521,86 @@ const PublicQRPaymentPage = () => {
     );
   }
 
-  // ✅ RENDU - Interface principale
+  // ✅ CORRECTION: Afficher message si aucun wallet disponible
+  if (merchantWallets.length === 0 && !state.loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-emerald-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-8 text-center">
+          <div className="bg-yellow-100 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+            <AlertCircle className="h-8 w-8 text-yellow-600" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-800 mb-3">Aucun moyen de paiement</h2>
+          <p className="text-gray-600 mb-6">
+            Ce commerçant n'a pas encore configuré de moyens de paiement pour ce QR Code.
+          </p>
+          <button
+            onClick={() => navigate('/')}
+            className="w-full py-3 bg-gradient-to-r from-blue-600 to-emerald-600 text-white rounded-xl hover:from-blue-700 hover:to-emerald-700 font-semibold"
+          >
+            Retour à l'accueil
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-md mx-auto bg-white min-h-screen">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-emerald-600 text-white p-6">
-          <div className="flex justify-between items-center mb-4">
-            <button 
-              onClick={() => navigate('/')} 
-              className="text-blue-100 hover:text-white transition-colors"
-            >
-              <ArrowLeft size={20} />
-            </button>
-            <div className="text-xs bg-black bg-opacity-20 px-2 py-1 rounded">
-              ID: {qrId}
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-emerald-50 py-8 px-4">
+      {/* Header */}
+      <div className="max-w-md mx-auto mb-6">
+        <div className="flex items-center justify-between">
+          <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 font-medium"
+          >
+            <ArrowLeft size={20} />
+            Retour
+          </button>
+          
+          <button
+            onClick={() => setState(prev => ({ ...prev, showQRDetails: true }))}
+            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium"
+          >
+            <Eye size={20} />
+            Détails
+          </button>
+        </div>
+      </div>
+
+      {/* Main Card */}
+      <div className="max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        {/* Merchant Info */}
+        <div className="bg-gradient-to-r from-blue-600 to-emerald-600 p-6 text-white">
+          {/* Logo centered */}
+          <div className="flex flex-col items-center justify-center mb-6">
+            <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-green-600 rounded-lg flex items-center justify-center shadow-lg mb-3 transform hover:rotate-360 transition-transform duration-600">
+              <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
             </div>
+            <h1 className="text-2xl font-bold mb-1">
+              <span className="text-white">Next</span>
+              <span className="text-blue-200">remitly</span>
+            </h1>
+            <p className="text-blue-100 text-sm">{state.qrData?.merchant_name || 'Paiement sécurisé'}</p>
           </div>
           
-          <div className="text-center">
-            <QrCode className="h-16 w-16 mx-auto mb-3" />
-            <h1 className="text-2xl font-bold">NextRemitly</h1>
-            <p className="text-blue-100">{state.qrData?.merchantName || 'Chargement...'}</p>
-          </div>
-        </div>
-
-        {/* Progress Bar */}
-        <div className="bg-white border-b px-6 py-4">
-          <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
-            <span>Étape {state.step === 'amount' ? '1' : state.step === 'phone' ? '2' : '3'} sur 3</span>
-            <span className="font-medium text-gray-700">
-              {state.step === 'amount' ? 'Montant' : 
-               state.step === 'phone' ? 'Informations' : 
-               'Vérification'}
-            </span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <div 
-              className="bg-gradient-to-r from-blue-500 to-emerald-500 h-2 rounded-full transition-all duration-500"
-              style={{ 
-                width: state.step === 'amount' ? '33%' : 
-                       state.step === 'phone' ? '66%' : '100%'
-              }}
-            ></div>
+          {/* Progress Bar */}
+          <div className="mt-6">
+            <div className="flex justify-between items-center mb-2 text-sm">
+              <span className={state.step === 'amount' ? 'font-semibold' : 'opacity-75'}>Montant</span>
+              <span className={state.step === 'phone' ? 'font-semibold' : 'opacity-75'}>Infos</span>
+              <span className={state.step === 'otp' ? 'font-semibold' : 'opacity-75'}>Confirmation</span>
+            </div>
+            <div className="bg-white bg-opacity-20 rounded-full h-2 overflow-hidden">
+              <div 
+                className="bg-white h-full transition-all duration-500 rounded-full"
+                style={{ 
+                  width: state.step === 'amount' ? '33%' : 
+                         state.step === 'phone' ? '66%' : '100%'
+                }}
+              ></div>
+            </div>
           </div>
         </div>
 
@@ -487,13 +649,13 @@ const PublicQRPaymentPage = () => {
                 <p className="text-gray-600">Saisissez vos informations</p>
               </div>
 
-              {/* Sélection du portefeuille */}
+              {/* Sélection du portefeuille - ✅ CORRECTION ICI */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-3">
                   Portefeuille de paiement
                 </label>
                 <div className="grid grid-cols-2 gap-3">
-                  {wallets.map((wallet) => (
+                  {merchantWallets.map((wallet) => (
                     <button
                       key={wallet.id}
                       onClick={() => setState(prev => ({ ...prev, selectedWallet: wallet.id }))}
@@ -507,6 +669,11 @@ const PublicQRPaymentPage = () => {
                         {wallet.icon}
                       </div>
                       <div className="text-sm font-medium text-center">{wallet.name}</div>
+                      {wallet.wallet_name && (
+                        <div className="text-xs text-gray-500 text-center mt-1">
+                          {wallet.wallet_name}
+                        </div>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -544,7 +711,7 @@ const PublicQRPaymentPage = () => {
                 </button>
                 <button
                   onClick={handlePhoneSubmit}
-                  disabled={state.phoneNumber.length < 8 || state.processing}
+                  disabled={state.phoneNumber.length < 8 || state.processing || !state.selectedWallet}
                   className="flex-2 py-3 bg-gradient-to-r from-blue-600 to-emerald-600 text-white rounded-xl hover:from-blue-700 hover:to-emerald-700 disabled:opacity-50 font-semibold flex items-center justify-center gap-2"
                   style={{ flexGrow: 2 }}
                 >
@@ -573,7 +740,7 @@ const PublicQRPaymentPage = () => {
                   Code envoyé au <span className="font-semibold text-gray-800">+222 {state.phoneNumber}</span>
                 </p>
                 <p className="text-sm text-gray-500 mb-2">
-                  via {wallets.find(w => w.id === state.selectedWallet)?.name}
+                  via {merchantWallets.find(w => w.id === state.selectedWallet)?.name}
                 </p>
                 <p className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded inline-block">
                   Montant: {formatAmount(state.amount)}
@@ -649,6 +816,9 @@ const PublicQRPaymentPage = () => {
           </p>
         </div>
       </div>
+
+      {/* Modal détails QR Code */}
+      <QRDetailsModal />
     </div>
   );
 };

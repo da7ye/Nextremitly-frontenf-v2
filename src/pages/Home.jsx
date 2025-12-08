@@ -78,8 +78,8 @@ const HomeScreen = () => {
               variants={textVariant(0.2)}
               className="mt-6 text-xl text-gray-600 max-w-3xl mx-auto"
             >
-              Simplify your online payments with our secure payment gateway. 
-              Accept payments from multiple wallets and banks across Mauritania.
+              Simplifiez vos paiements en ligne avec notre passerelle de paiement sécurisée. 
+              Acceptez des paiements depuis plusieurs portefeuilles et banques en Mauritanie.
             </motion.p>
             
             <motion.div 
@@ -90,13 +90,13 @@ const HomeScreen = () => {
                 to="/register"
                 className="bg-blue-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors"
               >
-                Get Started
+                Commencer
               </Link>
               <Link
                 to="/login"
                 className="border border-gray-300 text-gray-700 px-8 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors"
               >
-                Sign In
+                Se Connecter
               </Link>
             </motion.div>
           </motion.div>
@@ -109,7 +109,7 @@ const HomeScreen = () => {
             className="mt-20"
           >
             <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">
-              Why Choose Nextremitly?
+              Pourquoi Choisir Nextremitly?
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[
@@ -119,8 +119,8 @@ const HomeScreen = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
                   ),
-                  title: "Multiple Wallets",
-                  description: "Support for Bankily, Sedad, Bimbank, PayPal, and more",
+                  title: "Portefeuilles multiples",
+                  description: "Prise en charge de Bankily, Sedad, Bimbank, PayPal, et plus encore",
                   bgColor: "bg-blue-100"
                 },
                 {
@@ -129,8 +129,8 @@ const HomeScreen = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
                   ),
-                  title: "Secure Payments",
-                  description: "Bank-level security with OTP verification",
+                  title: "Paiements sécurisés",
+                  description: "Sécurité de niveau bancaire avec vérification par OTP",
                   bgColor: "bg-green-100"
                 },
                 {
@@ -140,8 +140,8 @@ const HomeScreen = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                   ),
-                  title: "Easy Integration",
-                  description: "Simple API integration for your ecommerce platform",
+                  title: "Intégration facile",
+                  description: "Connectez facilement votre plateforme e-commerce grâce à notre API",
                   bgColor: "bg-purple-100"
                 }
               ].map((feature, index) => (
@@ -222,7 +222,7 @@ const HomeScreen = () => {
                       to="/test-payment"
                       className="bg-white text-blue-600 px-4 py-2 rounded-md font-medium hover:bg-blue-50"
                     >
-                      Test Payment
+                      Paiement de test
                     </Link>
                   </motion.div>
                   <motion.div whileHover={{ scale: 1.05 }}>
@@ -230,7 +230,7 @@ const HomeScreen = () => {
                       to="/wallets"
                       className="bg-blue-700 text-white px-4 py-2 rounded-md font-medium hover:bg-blue-800"
                     >
-                      Manage Wallets
+                      Gérer les portefeuilles
                     </Link>
                   </motion.div>
                 </>
